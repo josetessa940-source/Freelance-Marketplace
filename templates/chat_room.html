@@ -15,61 +15,119 @@
     <button id="send-button">Send</button>
 
     <script>
-        const contractId = "{{ contract.id }}";
+    const contractId = "{{ contract.id }}";
+    const currentUsername = "{{ request.user.username|escapejs }}";
 
-        const chatSocket = new WebSocket(
-            'ws://' + window.location.host + '/ws/chat/' + contractId + '/'
-        );
+    const chatSocket = new WebSocket(
+        'ws://' + window.location.host + '/ws/chat/' + contractId + '/'
+    );
 
-        const chatMessages = document.getElementById('chat-messages');
-        const messageInput = document.getElementById('message-input');
-        const sendButton = document.getElementById('send-button');
+    const chatMessages = document.getElementById('chat-messages');
+    const messageInput = document.getElementById('message-input');
+    const sendButton = document.getElementById('send-button');
 
-        chatSocket.onopen = function() {
-            console.log("WebSocket connected");
-        };
+    const readMessages = new Set();
 
-        chatSocket.onmessage = function(e) {
-            const data = JSON.parse(e.data);
+    chatSocket.onopen = function() {
+        console.log("WebSocket connected");
+        console.log("Logged in user:", currentUsername);
+    };
 
-            if (data.type === 'history') {
-                data.messages.forEach(function(msg) {
-                    displayMessage(msg);
-                });
-            } else {
-                displayMessage(data);
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+
+        console.log("SERVER DATA:", data);
+
+        if (data.type === 'history') {
+            data.messages.forEach(function(msg) {
+                displayMessage(msg);
+            });
+        }
+        else if (data.type === 'read_receipt') {
+            console.log("READ RECEIPT RECEIVED:", data.message_id);
+
+            readMessages.add(String(data.message_id));
+
+            const msg = document.querySelector(
+                '[data-message-id="' + data.message_id + '"]'
+            );
+
+            if (msg && msg.dataset.sender === currentUsername) {
+                if (!msg.dataset.read) {
+                    msg.textContent += ' ✓✓ Read';
+                    msg.dataset.read = 'true';
+                }
             }
-        };
+        }
+        else if (data.type === 'error') {alert(data.message);}
+        else {
+            displayMessage(data);
+        }
+    };
 
-        function displayMessage(msg) {
-            const p = document.createElement('p');
-            p.textContent = msg.sender + ': ' + msg.message;
-            chatMessages.appendChild(p);
+    function displayMessage(msg) {
+        const p = document.createElement('p');
+
+        p.dataset.messageId = msg.id;
+        p.dataset.sender = msg.sender;
+
+        const time = new Date(msg.timestamp).toLocaleString();
+
+        let status = '';
+
+        if (
+            msg.sender === currentUsername &&
+            (msg.is_read || readMessages.has(String(msg.id)))
+        ) {
+            status = ' ✓✓ Read';
+            p.dataset.read = 'true';
         }
 
-        function sendMessage() {
-            const message = messageInput.value.trim();
+        p.textContent = msg.sender + ': ' + msg.message +
+                        ' (' + time + ')' + status;
 
-            if (message !== '' && chatSocket.readyState === WebSocket.OPEN) {
-                chatSocket.send(JSON.stringify({
-                    'message': message
-                }));
+        chatMessages.appendChild(p);
 
-                messageInput.value = '';
-            }
+        console.log("MESSAGE:", msg.sender, currentUsername, msg.id);
+
+        if (
+            msg.sender !== currentUsername &&
+            document.visibilityState === 'visible' &&
+            chatSocket.readyState === WebSocket.OPEN
+        ) {
+            console.log("SENDING READ:", msg.id);
+
+            chatSocket.send(JSON.stringify({
+                'type': 'read',
+                'message_id': msg.id
+            }));
         }
+    }
 
-        sendButton.onclick = sendMessage;
+    function sendMessage() {
+        const message = messageInput.value.trim();
 
-        messageInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                sendMessage();
-            }
-        });
+        if (message !== '' && chatSocket.readyState === WebSocket.OPEN) {
+            chatSocket.send(JSON.stringify({
+                'message': message
+            }));
 
-        chatSocket.onclose = function() {
-            console.log("WebSocket disconnected");
-        };
+            messageInput.value = '';
+        }
+    }
+
+    sendButton.onclick = sendMessage;
+
+    messageInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+
+    chatSocket.onclose = function() {
+        console.log("WebSocket disconnected");
+    };
+
     </script>
 
 </body>
