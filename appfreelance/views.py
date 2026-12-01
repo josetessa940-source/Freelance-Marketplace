@@ -17,6 +17,10 @@ from django.conf import settings
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.utils import timezone
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
 # Create your views here.
 
 def home(request):
@@ -605,3 +609,25 @@ def chat_room(request,contract_id):
                            contract.proposal.freelancer]:
         return redirect('profile')
     return render(request,'chat_room.html',{'contract':contract})
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def submit_delivery(request):
+
+    if not request.user.is_freelancer:
+        return Response(
+            {'error': 'Only freelancers can submit deliveries.'}, status=status.HTTP_403_FORBIDDEN)
+
+    serializer = DeliverySerializer(data=request.data)
+    if serializer.is_valid():
+        contract = serializer.validated_data['contract']
+        if contract.proposal.freelancer != request.user:
+            return Response(
+                {'error': 'You are not authorized for this contract.'},
+                status=status.HTTP_403_FORBIDDEN)
+        if contract.status != 'active':
+            return Response(
+                {'error': 'Contract is not active.'},status=status.HTTP_400_BAD_REQUEST)
+        delivery = serializer.save(freelancer=request.user)
+        return Response(DeliverySerializer(delivery).data,status=status.HTTP_201_CREATED)
+    return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)

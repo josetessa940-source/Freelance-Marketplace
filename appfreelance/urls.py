@@ -30,4 +30,5 @@ urlpatterns = [
     path('cancel_contract/<int:id>/', views.cancel_contract, name='cancel_contract'),
     path('my_contracts/', views.my_contracts, name='my_contracts'),
     path('chat_room/<int:contract_id>/', views.chat_room, name='chat_room'),
+    path('api/v1/deliveries/submit/', views.submit_delivery, name='submit_delivery'),
 ]

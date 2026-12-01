@@ -101,3 +101,15 @@ class Message(models.Model):
     is_read=models.BooleanField(default=False)
     def __str__(self):
         return self.sender.username
+
+
+class Delivery(models.Model):
+    STATUS_CHOICES=[('submitted','Submitted'),('approved','Approved'),
+                    ('revision_rejected','Revision_Rejected'),]
+    contract=models.ForeignKey(Contract,on_delete=models.CASCADE,related_name='deliveries')
+    freelancer=models.ForeignKey(CustomUser,on_delete=models.CASCADE,related_name='deliveries')
+    description=models.TextField()
+    status=models.CharField(max_length=30,choices=STATUS_CHOICES,default='submitted')
+    submitted_at=models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return f"Delivery - {self.contract.id}"
