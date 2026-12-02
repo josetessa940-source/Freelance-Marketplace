@@ -113,3 +113,13 @@ class Delivery(models.Model):
     submitted_at=models.DateTimeField(auto_now_add=True)
     def __str__(self):
         return f"Delivery - {self.contract.id}"
+
+class DeliveryFile(models.Model):
+    delivery=models.ForeignKey(Delivery,on_delete=models.CASCADE,related_name='files')
+    file_name=models.CharField(max_length=200)
+    object_key=models.CharField(max_length=500,unique=True)
+    content_type=models.CharField(max_length=100)
+    file_size=models.BigIntegerField()
+    uploaded_at=models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return self.file_name

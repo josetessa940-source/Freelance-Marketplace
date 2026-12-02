@@ -21,6 +21,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
+import uuid
+from .s3_storage import upload_file_to_s3
 # Create your views here.
 
 def home(request):
@@ -616,18 +618,44 @@ def submit_delivery(request):
 
     if not request.user.is_freelancer:
         return Response(
-            {'error': 'Only freelancers can submit deliveries.'}, status=status.HTTP_403_FORBIDDEN)
+            {'error': 'Only freelancers can submit deliveries.'},
+            status=status.HTTP_403_FORBIDDEN)
 
     serializer = DeliverySerializer(data=request.data)
+
     if serializer.is_valid():
         contract = serializer.validated_data['contract']
+
         if contract.proposal.freelancer != request.user:
             return Response(
                 {'error': 'You are not authorized for this contract.'},
                 status=status.HTTP_403_FORBIDDEN)
+
         if contract.status != 'active':
             return Response(
-                {'error': 'Contract is not active.'},status=status.HTTP_400_BAD_REQUEST)
+                {'error': 'Contract is not active.'},
+                status=status.HTTP_400_BAD_REQUEST)
+
         delivery = serializer.save(freelancer=request.user)
+
+        files = request.FILES.getlist('files')
+
+        try:
+            for file in files:
+                object_key = f"deliveries/{delivery.id}/{uuid.uuid4().hex}"
+
+                upload_file_to_s3(file, object_key)
+
+                DeliveryFile.objects.create(
+                    delivery=delivery,
+                    file_name=file.name,
+                    object_key=object_key,
+                    content_type=file.content_type or 'application/octet-stream',
+                    file_size=file.size)
+
+        except Exception as e:return Response(
+                {'error': f'File upload failed: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
         return Response(DeliverySerializer(delivery).data,status=status.HTTP_201_CREATED)
-    return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

@@ -13,5 +13,9 @@ def get_s3_client():
         config=Config(
             signature_version='s3v4',
             s3={'addressing_style': 'path'}
-        )
-    )
+        ))
+
+def upload_file_to_s3(file,object_key):
+    s3=get_s3_client()
+    s3.upload_fileobj(file,settings.s3_BUCKET_NAME,object_key,ExtraArgs={'ContentType':file.content_type})
+    return object_key
