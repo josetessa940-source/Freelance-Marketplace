@@ -23,6 +23,7 @@ from rest_framework.response import Response
 from rest_framework import status
 import uuid
 from .s3_storage import upload_file_to_s3
+from .s3_storage import generate_presigned_download_url
 # Create your views here.
 
 def home(request):
@@ -659,3 +660,33 @@ def submit_delivery(request):
 
         return Response(DeliverySerializer(delivery).data,status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def download_delivery_file(request, file_id):
+
+    try:
+        delivery_file = DeliveryFile.objects.select_related(
+            'delivery__contract__proposal__project'
+        ).get(id=file_id)
+
+    except DeliveryFile.DoesNotExist:
+        return Response(
+            {'error': 'File not found.'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    delivery = delivery_file.delivery
+    client = delivery.contract.proposal.project.client
+
+    if request.user != delivery.freelancer and request.user != client:
+        return Response(
+            {'error': 'You are not authorized to download this file.'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    url = generate_presigned_download_url(
+        delivery_file.object_key
+    )
+
+    return Response({'download_url': url})
