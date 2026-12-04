@@ -24,6 +24,8 @@ from rest_framework import status
 import uuid
 from .s3_storage import upload_file_to_s3
 from .s3_storage import generate_presigned_download_url
+import os
+import mimetypes
 # Create your views here.
 
 def home(request):
@@ -641,9 +643,66 @@ def submit_delivery(request):
 
         files = request.FILES.getlist('files')
 
+        MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+
+        ALLOWED_EXTENSIONS = [
+            '.pdf', '.doc', '.docx',
+            '.jpg', '.jpeg', '.png'
+        ]
+
+        for file in files:
+
+            if not file.name or '..' in file.name:
+                return Response(
+                    {'error': 'Invalid file name.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            if file.size > MAX_FILE_SIZE:
+                return Response(
+                    {'error': f'{file.name} exceeds the 10 MB file size limit.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            ext = os.path.splitext(file.name)[1].lower()
+
+            if ext not in ALLOWED_EXTENSIONS:
+                return Response(
+                    {'error': f'{file.name} is not an allowed file type.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        delivery = serializer.save(freelancer=request.user)
+
         try:
             for file in files:
                 object_key = f"deliveries/{delivery.id}/{uuid.uuid4().hex}"
+
+                upload_file_to_s3(file, object_key)
+
+                DeliveryFile.objects.create(
+                    delivery=delivery,
+                    file_name=file.name,
+                    object_key=object_key,
+                    content_type=file.content_type or 'application/octet-stream',
+                    file_size=file.size
+                )
+
+        except Exception as e:
+            return Response(
+                {'error': f'File upload failed: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        try:
+            for file in files:
+                object_key = f"deliveries/{delivery.id}/{uuid.uuid4().hex}"
+
+                if not object_key.startswith(f"deliveries/{delivery.id}/"):
+                    return Response(
+                        {'error': 'Invalid object key.'},
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
 
                 upload_file_to_s3(file, object_key)
 
