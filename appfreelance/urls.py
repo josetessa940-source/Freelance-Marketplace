@@ -36,4 +36,5 @@ urlpatterns = [
     path('api/v1/deliveries/submit/', views.submit_delivery, name='submit_delivery'),
     path('api/v1/deliveries/files/<int:file_id>/download/',
          views.download_delivery_file,name='download_delivery_file'),
+    path('api/v1/deliveries/<int:delivery_id>/review/',views.review_delivery,name='review_delivery'),
 ]

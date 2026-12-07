@@ -615,16 +615,18 @@ def chat_room(request,contract_id):
         return redirect('profile')
     return render(request,'chat_room.html',{'contract':contract})
 
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def submit_delivery(request):
-
     if not request.user.is_freelancer:
         return Response(
             {'error': 'Only freelancers can submit deliveries.'},
-            status=status.HTTP_403_FORBIDDEN)
+            status=status.HTTP_403_FORBIDDEN
+        )
 
     serializer = DeliverySerializer(data=request.data)
+    delivery_id = request.data.get('delivery_id')
 
     if serializer.is_valid():
         contract = serializer.validated_data['contract']
@@ -632,18 +634,18 @@ def submit_delivery(request):
         if contract.proposal.freelancer != request.user:
             return Response(
                 {'error': 'You are not authorized for this contract.'},
-                status=status.HTTP_403_FORBIDDEN)
+                status=status.HTTP_403_FORBIDDEN
+            )
 
         if contract.status != 'active':
             return Response(
                 {'error': 'Contract is not active.'},
-                status=status.HTTP_400_BAD_REQUEST)
-
-        delivery = serializer.save(freelancer=request.user)
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         files = request.FILES.getlist('files')
 
-        MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+        MAX_FILE_SIZE = 10 * 1024 * 1024
 
         ALLOWED_EXTENSIONS = [
             '.pdf', '.doc', '.docx',
@@ -651,7 +653,6 @@ def submit_delivery(request):
         ]
 
         for file in files:
-
             if not file.name or '..' in file.name:
                 return Response(
                     {'error': 'Invalid file name.'},
@@ -660,7 +661,7 @@ def submit_delivery(request):
 
             if file.size > MAX_FILE_SIZE:
                 return Response(
-                    {'error': f'{file.name} exceeds the 10 MB file size limit.'},
+                    {'error': 'File size exceeds the limit.'},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
@@ -672,27 +673,56 @@ def submit_delivery(request):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-        delivery = serializer.save(freelancer=request.user)
-
-        try:
-            for file in files:
-                object_key = f"deliveries/{delivery.id}/{uuid.uuid4().hex}"
-
-                upload_file_to_s3(file, object_key)
-
-                DeliveryFile.objects.create(
-                    delivery=delivery,
-                    file_name=file.name,
-                    object_key=object_key,
-                    content_type=file.content_type or 'application/octet-stream',
-                    file_size=file.size
+        if delivery_id:
+            try:
+                delivery = Delivery.objects.get(
+                    id=delivery_id,
+                    freelancer=request.user
+                )
+            except Delivery.DoesNotExist:
+                return Response(
+                    {'error': 'Delivery not found.'},
+                    status=status.HTTP_404_NOT_FOUND
                 )
 
-        except Exception as e:
-            return Response(
-                {'error': f'File upload failed: {str(e)}'},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+            if delivery.status != 'revision_requested':
+                return Response(
+                    {'error': 'Only revision-requested deliveries can be resubmitted.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            if delivery.contract != contract:
+                return Response(
+                    {'error': 'Contract mismatch.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            last_version = delivery.versions.order_by(
+                '-version_number'
+            ).first()
+
+            if last_version:
+                next_version = last_version.version_number + 1
+            else:
+                next_version = 1
+
+            delivery.description = serializer.validated_data['description']
+
+        else:
+            delivery = serializer.save(freelancer=request.user)
+            next_version = 1
+
+        version = DeliveryVersion.objects.create(
+            delivery=delivery,
+            version_number=next_version,
+            description=delivery.description
+        )
+
+
+        # DeliveryStatusHistory.objects.create(
+        #     delivery=delivery,
+        #     status='submitted'
+        # )
 
         try:
             for file in files:
@@ -708,17 +738,36 @@ def submit_delivery(request):
 
                 DeliveryFile.objects.create(
                     delivery=delivery,
+                    version=version,
                     file_name=file.name,
                     object_key=object_key,
                     content_type=file.content_type or 'application/octet-stream',
-                    file_size=file.size)
-
-        except Exception as e:return Response(
+                    file_size=file.size
+                )
+        except Exception as e:
+            return Response(
                 {'error': f'File upload failed: {str(e)}'},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+        delivery.status = 'submitted'
+        delivery.save(update_fields=['description', 'status'])
+        DeliveryStatusHistory.objects.create(
+            delivery=delivery,
+            status='submitted'
+        )
 
-        return Response(DeliverySerializer(delivery).data,status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response({
+            'message': 'Delivery submitted successfully.',
+            'delivery_id': delivery.id,
+            'version': next_version,
+            'status': delivery.status
+        }, status=status.HTTP_201_CREATED)
+
+    return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
@@ -749,3 +798,63 @@ def download_delivery_file(request, file_id):
     )
 
     return Response({'download_url': url})
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def review_delivery(request, delivery_id):
+
+    if not request.user.is_client:
+        return Response(
+            {'error': 'Only clients can review deliveries.'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    try:
+        delivery = Delivery.objects.select_related(
+            'contract__proposal__project'
+        ).get(id=delivery_id)
+
+    except Delivery.DoesNotExist:
+        return Response(
+            {'error': 'Delivery not found.'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    client = delivery.contract.proposal.project.client
+
+    if request.user != client:
+        return Response(
+            {'error': 'You are not authorized to review this delivery.'},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    if delivery.status != 'submitted':
+        return Response(
+            {'error': 'Only submitted deliveries can be reviewed.'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    action = request.data.get('action')
+
+    if action == 'approve':
+        delivery.status = 'approved'
+
+    elif action == 'revision':
+        delivery.status = 'revision_requested'
+
+    else:
+        return Response(
+            {'error': 'Invalid action. Use approve or revision.'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    delivery.save(update_fields=['status'])
+    DeliveryStatusHistory.objects.create(
+        delivery=delivery,
+        status=delivery.status)
+
+    return Response({
+        'message': 'Delivery status updated successfully.',
+        'delivery_id': delivery.id,
+        'status': delivery.status
+    }, status=status.HTTP_200_OK)

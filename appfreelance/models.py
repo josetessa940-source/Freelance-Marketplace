@@ -105,7 +105,7 @@ class Message(models.Model):
 
 class Delivery(models.Model):
     STATUS_CHOICES=[('submitted','Submitted'),('approved','Approved'),
-                    ('revision_rejected','Revision_Rejected'),]
+                    ('revision_requested','Revision Requested'),]
     contract=models.ForeignKey(Contract,on_delete=models.CASCADE,related_name='deliveries')
     freelancer=models.ForeignKey(CustomUser,on_delete=models.CASCADE,related_name='deliveries')
     description=models.TextField()
@@ -114,8 +114,21 @@ class Delivery(models.Model):
     def __str__(self):
         return f"Delivery - {self.contract.id}"
 
+class DeliveryVersion(models.Model):
+    delivery = models.ForeignKey(
+        Delivery, on_delete=models.CASCADE, related_name='versions'
+    )
+    version_number = models.PositiveIntegerField()
+    description = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Delivery {self.delivery.id} - Version {self.version_number}"
+
 class DeliveryFile(models.Model):
     delivery=models.ForeignKey(Delivery,on_delete=models.CASCADE,related_name='files')
+    version = models.ForeignKey(
+        DeliveryVersion,on_delete=models.CASCADE,related_name='files',null=True,blank=True)
     file_name=models.CharField(max_length=200)
     object_key=models.CharField(max_length=500,unique=True)
     content_type=models.CharField(max_length=100)
@@ -123,3 +136,14 @@ class DeliveryFile(models.Model):
     uploaded_at=models.DateTimeField(auto_now_add=True)
     def __str__(self):
         return self.file_name
+
+
+class DeliveryStatusHistory(models.Model):
+    delivery = models.ForeignKey(
+        Delivery, on_delete=models.CASCADE, related_name='status_history'
+    )
+    status = models.CharField(max_length=30)
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Delivery {self.delivery.id} - {self.status}"
