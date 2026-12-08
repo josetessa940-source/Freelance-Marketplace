@@ -25,6 +25,7 @@ import uuid
 from .s3_storage import upload_file_to_s3
 from .s3_storage import generate_presigned_download_url
 import os
+from decimal import Decimal, InvalidOperation
 import mimetypes
 # Create your views here.
 
@@ -790,12 +791,9 @@ def download_delivery_file(request, file_id):
     if request.user != delivery.freelancer and request.user != client:
         return Response(
             {'error': 'You are not authorized to download this file.'},
-            status=status.HTTP_403_FORBIDDEN
-        )
+            status=status.HTTP_403_FORBIDDEN)
 
-    url = generate_presigned_download_url(
-        delivery_file.object_key
-    )
+    url = generate_presigned_download_url( delivery_file.object_key)
 
     return Response({'download_url': url})
 
@@ -805,34 +803,27 @@ def review_delivery(request, delivery_id):
 
     if not request.user.is_client:
         return Response(
-            {'error': 'Only clients can review deliveries.'},
-            status=status.HTTP_403_FORBIDDEN
-        )
+            {'error': 'Only clients can review deliveries.'},status=status.HTTP_403_FORBIDDEN)
 
     try:
-        delivery = Delivery.objects.select_related(
-            'contract__proposal__project'
-        ).get(id=delivery_id)
+        delivery = Delivery.objects.select_related('contract__proposal__project').get(id=delivery_id)
 
     except Delivery.DoesNotExist:
         return Response(
             {'error': 'Delivery not found.'},
-            status=status.HTTP_404_NOT_FOUND
-        )
+            status=status.HTTP_404_NOT_FOUND)
 
     client = delivery.contract.proposal.project.client
 
     if request.user != client:
         return Response(
             {'error': 'You are not authorized to review this delivery.'},
-            status=status.HTTP_403_FORBIDDEN
-        )
+            status=status.HTTP_403_FORBIDDEN)
 
     if delivery.status != 'submitted':
         return Response(
             {'error': 'Only submitted deliveries can be reviewed.'},
-            status=status.HTTP_400_BAD_REQUEST
-        )
+            status=status.HTTP_400_BAD_REQUEST)
 
     action = request.data.get('action')
 
@@ -845,16 +836,113 @@ def review_delivery(request, delivery_id):
     else:
         return Response(
             {'error': 'Invalid action. Use approve or revision.'},
-            status=status.HTTP_400_BAD_REQUEST
-        )
+            status=status.HTTP_400_BAD_REQUEST)
 
     delivery.save(update_fields=['status'])
-    DeliveryStatusHistory.objects.create(
-        delivery=delivery,
-        status=delivery.status)
+    DeliveryStatusHistory.objects.create(delivery=delivery,status=delivery.status)
 
     return Response({
         'message': 'Delivery status updated successfully.',
-        'delivery_id': delivery.id,
-        'status': delivery.status
-    }, status=status.HTTP_200_OK)
+        'delivery_id': delivery.id,'status': delivery.status}, status=status.HTTP_200_OK)
+
+def wallet_view(request):
+    if not request.user.is_authenticated:
+        return redirect('logn')
+
+    wallet, created = Wallet.objects.get_or_create(user=request.user)
+
+    if request.method == 'POST':
+
+        if not request.user.is_client:
+            messages.error(request, "Only clients can add funds.")
+            return redirect('wallet')
+
+        try:
+            amount = Decimal(request.POST.get('amount', '0'))
+
+            if amount <= 0 or amount.as_tuple().exponent < -2:
+                messages.error(request, "Enter a valid amount.")
+                return redirect('wallet')
+
+            if amount > Decimal('9999999999.99'):
+                messages.error(request, "Amount is too large.")
+                return redirect('wallet')
+
+            with transaction.atomic():
+                wallet = Wallet.objects.select_for_update().get(
+                    user=request.user)
+
+                wallet.available_balance += amount
+                wallet.save()
+
+                LedgerEntry.objects.create(
+                    wallet=wallet,
+                    transaction_type='funding',
+                    amount=amount,
+                    description='Wallet funded successfully')
+
+            messages.success(request, "Funds added successfully.")
+
+        except (InvalidOperation, ValueError):
+            messages.error(request, "Enter a valid amount.")
+
+        return redirect('wallet')
+
+    transactions = LedgerEntry.objects.filter(
+        wallet=wallet).order_by('-created_at')
+
+    return render(request, 'wallet.html', {'wallet': wallet,'transactions': transactions})
+
+def fund_contract(request, id):
+    if not request.user.is_authenticated:
+        return redirect('logn')
+
+    if request.method != 'POST':
+        return redirect('my_contracts')
+
+    contract = get_object_or_404(
+        Contract.objects.select_related('proposal__project', 'proposal__freelancer'),
+        id=id
+    )
+
+    if request.user != contract.proposal.project.client:
+        messages.error(request, "You are not authorized.")
+        return redirect('my_contracts')
+
+    if contract.status != 'active':
+        messages.error(request, "Contract is not active.")
+        return redirect('my_contracts')
+
+    with transaction.atomic():
+        wallet = Wallet.objects.select_for_update().get(
+            user=request.user)
+
+        if LedgerEntry.objects.filter(
+            contract=contract,
+            transaction_type='hold').exists():
+            messages.error(request, "Contract is already funded.")
+
+        else:
+            amount = contract.proposal.proposed_budget
+
+            if amount <= 0:
+                messages.error(request, "Invalid contract amount.")
+
+            elif wallet.available_balance < amount:
+                messages.error(request, "Insufficient wallet balance.")
+
+            else:
+                wallet.available_balance -= amount
+                wallet.held_balance += amount
+                wallet.save()
+
+                LedgerEntry.objects.create(
+                    wallet=wallet,
+                    contract=contract,
+                    transaction_type='hold',
+                    amount=amount,
+                    description='Funds held for contract')
+
+                messages.success(request, "Contract funded successfully!")
+
+    return redirect('my_contracts')

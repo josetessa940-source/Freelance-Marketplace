@@ -15,13 +15,21 @@
 
     <p>Freelancer: {{ contract.proposal.freelancer.username }}</p>
 
-    <p>Budget: {{ contract.proposal.proposed_budget }}</p>
+    <p>Budget: ₹{{ contract.proposal.proposed_budget }}</p>
 
     <p>Status: {{ contract.status }}</p>
 
     <p>Created At: {{ contract.created_at }}</p>
 
     {% if contract.status == 'active' %}
+
+        {% if user == contract.proposal.project.client %}
+            <form method="POST" action="{% url 'fund_contract' contract.id %}">
+                {% csrf_token %}
+                <button type="submit">Fund Contract</button>
+            </form>
+        {% endif %}
+
         <form method="POST" action="{% url 'complete_contract' contract.id %}">
             {% csrf_token %}
             <button type="submit">Complete Contract</button>
@@ -31,14 +39,18 @@
             {% csrf_token %}
             <button type="submit">Cancel Contract</button>
         </form>
+
     {% endif %}
 
     <hr>
-<a href="{% url 'chat_room' contract.id %}">Open Chat</a>
+
+    <a href="{% url 'chat_room' contract.id %}">Open Chat</a>
+
 {% empty %}
     <p>No contracts available.</p>
 {% endfor %}
 
 <a href="{% url 'profile' %}">Back to Profile</a>
+
 </body>
 </html>

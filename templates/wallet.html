@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Wallet</title>
+</head>
+<body>
+
+    <h2>My Wallet</h2>
+
+    <div>
+        <h3>Available Balance</h3>
+        <p>₹{{ wallet.available_balance }}</p>
+    </div>
+
+    <div>
+        <h3>Held Balance</h3>
+        <p>₹{{ wallet.held_balance }}</p>
+    </div>
+    {% if user.is_client %}
+    <h3>Add Funds</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Enter Amount:</label>
+        <input type="number" name="amount" min="1"
+               step="0.01" required>
+
+        <button type="submit">Add Funds</button>
+    </form>
+{% endif %}
+
+    <h3>Transaction History</h3>
+
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Description</th>
+            <th>Date</th>
+        </tr>
+
+        {% for transaction in transactions %}
+        <tr>
+            <td>{{ transaction.get_transaction_type_display }}</td>
+            <td>₹{{ transaction.amount }}</td>
+            <td>{{ transaction.description }}</td>
+            <td>{{ transaction.created_at }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No transactions yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>

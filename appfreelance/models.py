@@ -147,3 +147,29 @@ class DeliveryStatusHistory(models.Model):
 
     def __str__(self):
         return f"Delivery {self.delivery.id} - {self.status}"
+
+class Wallet(models.Model):
+    user=models.OneToOneField(CustomUser,on_delete=models.CASCADE,related_name='wallet')
+    available_balance=models.DecimalField(max_digits=10,decimal_places=2,default=0)
+    held_balance=models.DecimalField(max_digits=10,decimal_places=2,default=0)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
+    def __str__(self):
+        return f"{self.user.username}Wallet"
+
+class LedgerEntry(models.Model):
+    TRANSACTION_TYPES = [
+        ('funding', 'Funding'),
+        ('hold', 'Hold'),
+        ('release', 'Release'),
+        ('refund', 'Refund'),
+        ('platform_fee', 'Platform Fee'),]
+    wallet = models.ForeignKey(Wallet,on_delete=models.CASCADE,related_name='ledger_entries')
+    contract = models.ForeignKey(
+        Contract,on_delete=models.SET_NULL,null=True,blank=True,related_name='ledger_entries')
+    transaction_type = models.CharField(max_length=20,choices=TRANSACTION_TYPES)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return f"{self.wallet.user.username} - {self.transaction_type}"
