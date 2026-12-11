@@ -1,0 +1,1662 @@
+[
+{
+  "model": "admin.logentry",
+  "pk": 1,
+  "fields": {
+    "action_time": "2026-11-20T06:20:56.996Z",
+    "user": 5,
+    "content_type": 6,
+    "object_id": "4",
+    "object_repr": "Jose_joseph",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Is email verified\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 2,
+  "fields": {
+    "action_time": "2026-11-20T06:39:47.888Z",
+    "user": 5,
+    "content_type": 6,
+    "object_id": "6",
+    "object_repr": "Irin_treasa",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Is email verified\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 3,
+  "fields": {
+    "action_time": "2026-11-24T08:18:48.362Z",
+    "user": 5,
+    "content_type": 10,
+    "object_id": "2",
+    "object_repr": "Website Development",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Status\"]}}]"
+  }
+},
+{
+  "model": "admin.logentry",
+  "pk": 4,
+  "fields": {
+    "action_time": "2026-11-24T08:18:54.862Z",
+    "user": 5,
+    "content_type": 10,
+    "object_id": "1",
+    "object_repr": "Website Development",
+    "action_flag": 2,
+    "change_message": "[{\"changed\": {\"fields\": [\"Status\"]}}]"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "diurxt1v0u2g3je2osec3h4nwkzht25r",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAUBf-FtSEXKARduvcbCPdRqRpISrsy_rtt0oVuz8yct0p5XUpau8xpYnVRgzr9bpjpKXUH_Mj13jS1uswT6l3RB-361lhe18P9Oyi5l61GY88UOUhAZ0fAaNzAnpjEs7UUjAMADOKFwQaJ4BFG9JidcbwV6vMF66I4DA:1xbvVs:Dku7XVRpCkYO4yZHeyMb49sFndKwJp5c2mNNx1xtCNU",
+    "expire_date": "2026-12-25T07:57:56.581Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ramljt8huwjuwz21vrcstht8h66d9678",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAURP-FtSHCbQFduu83kPsAqRqalHZl_HfbpAvdzGLOmXmriOtS4trSHEdRVwXq9NsR8jPVHcgD633SPNVlHknvij5o08Mk6XU73L-Dgq1sa4TgQ5_QC7L1BsiAC2ICgckJs_Xgz9RfsgQHW3DXATtmAPDOWSb1-QLkEDfa:1xYHud:gIIOc8_204S-tjBmDHtQs32vI1BbuY5fZibvlXtYEkM",
+    "expire_date": "2026-12-15T07:04:27.580Z"
+  }
+},
+{
+  "model": "appfreelance.customuser",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$NDsumkddq503iTUE7MikVf$7zM9cENHiEfMtIdSbkyWw2GP902ERoGLxCzXop8JTUw=",
+    "last_login": "2026-11-18T07:19:22.176Z",
+    "is_superuser": false,
+    "username": "Hari_Techmindz",
+    "first_name": "Hari",
+    "last_name": "Krishnan",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-17T06:07:41.628Z",
+    "is_client": false,
+    "is_freelancer": true,
+    "email": "hari@gmail.com",
+    "is_email_verified": false,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "appfreelance.customuser",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$Bmz79wDSEHPdLgPPy564Xt$Bp69bcsWGXQZrRaYPSwuP9Kd0+fDZgA/aFnwPSl8t+M=",
+    "last_login": "2026-11-17T06:33:49.068Z",
+    "is_superuser": false,
+    "username": "Gouri_nandana",
+    "first_name": "Gouri",
+    "last_name": "Nandana",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-17T06:12:26.757Z",
+    "is_client": false,
+    "is_freelancer": true,
+    "email": "gouri@gmail.com",
+    "is_email_verified": false,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "appfreelance.customuser",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$EQsNbRfCw0Bj6nPxpNsa0O$AqgdNiewhKBR5fHl5td/cptOcOEbz4MwMRWg+0Rr1Qc=",
+    "last_login": "2026-12-11T07:56:40.253Z",
+    "is_superuser": false,
+    "username": "Tessa_jose",
+    "first_name": "TessA",
+    "last_name": "Jose",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-19T06:46:07.831Z",
+    "is_client": false,
+    "is_freelancer": true,
+    "email": "tessaelroi@gamil.com",
+    "is_email_verified": true,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "appfreelance.customuser",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$JIuhWHY4z3zG7T7dJzGLx5$5sst62N8arjEDV30ONIHbxEliQyh4msRK1xFZbEDbLg=",
+    "last_login": "2026-12-11T07:57:56.553Z",
+    "is_superuser": false,
+    "username": "Jose_joseph",
+    "first_name": "Jose",
+    "last_name": "Joseph",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-19T12:55:33Z",
+    "is_client": true,
+    "is_freelancer": false,
+    "email": "jose@gmail.com",
+    "is_email_verified": true,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "appfreelance.customuser",
+  "pk": 5,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$WNEx0bt3pmIh5wpTnmTUol$18Ib79HtxDVXeyUMBPB23f50JRp6jfY5V4ZmdI5c9qw=",
+    "last_login": "2026-11-26T09:32:25.899Z",
+    "is_superuser": true,
+    "username": "freelance",
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-11-20T06:18:20.304Z",
+    "is_client": false,
+    "is_freelancer": false,
+    "email": "josetessa940@gmail.com",
+    "is_email_verified": false,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "appfreelance.customuser",
+  "pk": 6,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$e1gd5OjlZ3YQy8IWm1s4PZ$C0jrV68Qt/8+cydeyneuIezDReAA7rUg+9mWpoSTj+U=",
+    "last_login": "2026-11-30T07:57:04.254Z",
+    "is_superuser": false,
+    "username": "Irin_treasa",
+    "first_name": "Irin",
+    "last_name": "Treasa",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-20T06:38:09Z",
+    "is_client": false,
+    "is_freelancer": true,
+    "email": "irin@gmail.com",
+    "is_email_verified": true,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "appfreelance.customuser",
+  "pk": 7,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$b1JjIuOi88V9XocZDEv32j$NXu5FXeZtJwUW0q8wFc6ApQHcyPmvlTzvF3jt96OpaU=",
+    "last_login": "2026-11-26T07:36:38.783Z",
+    "is_superuser": false,
+    "username": "Rosy_jose",
+    "first_name": "Rosy",
+    "last_name": "Jose",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-25T06:43:53.594Z",
+    "is_client": true,
+    "is_freelancer": false,
+    "email": "rosy@gmail.com",
+    "is_email_verified": true,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "appfreelance.freelancerprofile",
+  "pk": 1,
+  "fields": {
+    "user": 3,
+    "biography": "I am a passionate Python and Django developer from Kerala. I specialize in building web applications like Hospital Management Systems, Prescription Management, and Freelancer Platforms. I love creating clean, user-friendly websites and learning new technologies.",
+    "skills": "Python, Django, HTML, CSS, JavaScript, Bootstrap, MySQL, SQLite, Git",
+    "experience": "4",
+    "hourly_rate": "301.00"
+  }
+},
+{
+  "model": "appfreelance.freelancerprofile",
+  "pk": 2,
+  "fields": {
+    "user": 6,
+    "biography": "I am a passionate Python and Django developer from Kerala. I specialize in building web applications like Hospital Management Systems, Prescription Management, and Freelancer Platforms. I love creating clean, user-friendly websites and learning new technologies.",
+    "skills": "Python, Django, HTML, CSS, JavaScript, Bootstrap, MySQL, SQLite, Git",
+    "experience": "I have built a Hospital Management System using Django with features like Doctor Appointment, Prescription Creation, and Patient Management. I also have experience in creating responsive websites using HTML, CSS, and JavaScript for college and personal projects. Currently improving my skills in full-stack web development.",
+    "hourly_rate": "299.00"
+  }
+},
+{
+  "model": "appfreelance.portfolioitem",
+  "pk": 2,
+  "fields": {
+    "freelancer": 2,
+    "title": "Hospital Management System",
+    "description": "A complete Hospital Management System built using Python and Django. It includes Doctor Appointment Booking, Patient Management, Prescription Creation with Medicine Details, and Admin Dashboard. The system helps hospitals to manage patients easily with a clean and user-friendly interface. Technologies used: Python, Django, HTML, CSS, JavaScript, SQLite.",
+    "project_url": "https://docs.djangoproject.com/en/6.1/howto/deployment/"
+  }
+},
+{
+  "model": "appfreelance.portfolioitem",
+  "pk": 3,
+  "fields": {
+    "freelancer": 1,
+    "title": "Hospital Management System",
+    "description": "A complete Hospital Management System built using Python and Django. It includes Doctor Appointment Booking, Patient Management, Prescription Creation with Medicine Details, and Admin Dashboard. The system helps hospitals to manage patients easily with a clean and user-friendly interface. Technologies used: Python, Django, HTML, CSS, JavaScript, SQLite.",
+    "project_url": "https://docs.djangoproject.com/en/6.1/howto/deployment/"
+  }
+},
+{
+  "model": "appfreelance.clientprofile",
+  "pk": 1,
+  "fields": {
+    "user": 4,
+    "company_name": "Tech Solutions",
+    "organization_details": "A software development company providing web development and IT services.",
+    "website": "https://www.example.com/",
+    "location": "Kochi, Kerala"
+  }
+},
+{
+  "model": "appfreelance.clientprofile",
+  "pk": 2,
+  "fields": {
+    "user": 7,
+    "company_name": "Rosy Boutique",
+    "organization_details": "We are a small clothing shop based in Kochi, Kerala. We sell women's fashion wear and we are planning to expand our business online through a website. We are looking for skilled freelancers to help us build our online store.",
+    "website": "https://docs.djangoproject.com/en/6.1/howto/deployment/",
+    "location": "Ernamkulam"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 1,
+  "fields": {
+    "client": 4,
+    "title": "Website Development",
+    "description": "Need a responsive business website.",
+    "budget": "16000.00",
+    "deadline": "2026-12-30",
+    "required_skills": "Python, Django, HTML, CSS",
+    "status": "published",
+    "created_url": "2026-11-24T07:28:06.928Z",
+    "updated_url": "2026-11-24T08:19:19.938Z"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 2,
+  "fields": {
+    "client": 4,
+    "title": "Website Development",
+    "description": "Need a responsive business website.",
+    "budget": "15000.00",
+    "deadline": "2026-12-30",
+    "required_skills": "Python, Django, HTML, CSS",
+    "status": "closed",
+    "created_url": "2026-11-24T07:29:02.722Z",
+    "updated_url": "2026-11-25T07:34:49.799Z"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 3,
+  "fields": {
+    "client": 4,
+    "title": "E-commerce Website Development",
+    "description": "eed an online shopping website with user registration, product listings, shopping cart, and secure payment functionality.",
+    "budget": "20000.00",
+    "deadline": "2026-12-31",
+    "required_skills": "Python, Django, JavaScript, Bootstrap",
+    "status": "published",
+    "created_url": "2026-11-24T08:31:47.723Z",
+    "updated_url": "2026-11-24T08:31:55.809Z"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 4,
+  "fields": {
+    "client": 4,
+    "title": "Djangoo Backendd Developer",
+    "description": "Need a Django developer to create backend functionality for a business website.",
+    "budget": "12000.00",
+    "deadline": "2026-12-20",
+    "required_skills": "Python, Django, SQLite, REST API",
+    "status": "published",
+    "created_url": "2026-11-24T09:18:37.484Z",
+    "updated_url": "2026-11-25T06:41:05.859Z"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 5,
+  "fields": {
+    "client": 4,
+    "title": "Personal Portfolio Website",
+    "description": "Create a professional portfolio website to showcase skills, projects and experience.",
+    "budget": "5000.00",
+    "deadline": "2026-12-08",
+    "required_skills": "Photoshop, Illustrator, Graphic Design",
+    "status": "published",
+    "created_url": "2026-11-24T09:19:59.256Z",
+    "updated_url": "2026-11-24T09:21:19.354Z"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 6,
+  "fields": {
+    "client": 4,
+    "title": "Database Design and Management",
+    "description": "Need help designing a database structure and managing records for a small business application.",
+    "budget": "8000.00",
+    "deadline": "2026-12-25",
+    "required_skills": "Python, SQL, MySQL, Database Design",
+    "status": "published",
+    "created_url": "2026-11-24T09:21:06.884Z",
+    "updated_url": "2026-11-24T09:21:26.163Z"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 7,
+  "fields": {
+    "client": 4,
+    "title": "Mobile Application UI Design",
+    "description": "Need a designer to create a clean and user-friendly UI design for a food delivery mobile application.",
+    "budget": "7000.00",
+    "deadline": "2026-12-18",
+    "required_skills": "Figma, UI Design, UX Design, Adobe XD",
+    "status": "published",
+    "created_url": "2026-11-24T09:22:37.375Z",
+    "updated_url": "2026-11-24T09:23:33.842Z"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 8,
+  "fields": {
+    "client": 4,
+    "title": "Blog Website Development",
+    "description": "Need a blog website where users can read articles, search posts and add comments. Admin should be able to manage blog posts.",
+    "budget": "10000.00",
+    "deadline": "2026-12-28",
+    "required_skills": "Python, Django, HTML, CSS, JavaScript",
+    "status": "closed",
+    "created_url": "2026-11-24T09:23:26.393Z",
+    "updated_url": "2026-11-25T07:40:43.461Z"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 9,
+  "fields": {
+    "client": 7,
+    "title": "Online Learning Platform Development",
+    "description": "Need a web developer to create an online learning platform where students can register, view courses, and access learning materials.",
+    "budget": "18000.00",
+    "deadline": "2026-12-30",
+    "required_skills": "Python, Django, HTML, CSS, JavaScript, SQLite",
+    "status": "published",
+    "created_url": "2026-11-25T06:50:13.644Z",
+    "updated_url": "2026-11-25T06:50:19.764Z"
+  }
+},
+{
+  "model": "appfreelance.project",
+  "pk": 10,
+  "fields": {
+    "client": 4,
+    "title": "Food Delivery Mobile App",
+    "description": "Need a food delivery application where users can browse restaurants, view food items, place orders and track deliveries.",
+    "budget": "15000.00",
+    "deadline": "2026-12-20",
+    "required_skills": "Python, Django, Flutter, UI/UX Design",
+    "status": "published",
+    "created_url": "2026-11-26T09:19:24.495Z",
+    "updated_url": "2026-11-26T09:21:13.712Z"
+  }
+},
+{
+  "model": "appfreelance.proposal",
+  "pk": 1,
+  "fields": {
+    "project": 5,
+    "freelancer": 3,
+    "cover_letter": "I am interested in this project. I have knowledge of Python, Django and web development. I can complete this project successfully.",
+    "proposed_budget": "10000.00",
+    "estimated_duration": 1,
+    "created_at": "2026-11-25T07:30:42.345Z",
+    "updated_at": "2026-11-26T09:12:55.088Z",
+    "decided_at": "2026-11-26T09:12:55.088Z",
+    "status": "accepted"
+  }
+},
+{
+  "model": "appfreelance.proposal",
+  "pk": 2,
+  "fields": {
+    "project": 9,
+    "freelancer": 3,
+    "cover_letter": "I am interested in this project. I have knowledge of Python, Django and web development. I can complete this project successfully.",
+    "proposed_budget": "10000.00",
+    "estimated_duration": 1,
+    "created_at": "2026-11-25T07:31:28.332Z",
+    "updated_at": "2026-11-26T08:26:32.210Z",
+    "decided_at": null,
+    "status": "accepted"
+  }
+},
+{
+  "model": "appfreelance.proposal",
+  "pk": 3,
+  "fields": {
+    "project": 8,
+    "freelancer": 3,
+    "cover_letter": "I am interested in this project. I have knowledge of Python, Django and web development. I can complete this project successfully.",
+    "proposed_budget": "1000.00",
+    "estimated_duration": 1,
+    "created_at": "2026-11-25T07:33:05.077Z",
+    "updated_at": "2026-11-26T08:26:32.210Z",
+    "decided_at": null,
+    "status": "accepted"
+  }
+},
+{
+  "model": "appfreelance.proposal",
+  "pk": 4,
+  "fields": {
+    "project": 9,
+    "freelancer": 3,
+    "cover_letter": "sdfghj.,mnbvc",
+    "proposed_budget": "12345.00",
+    "estimated_duration": 5,
+    "created_at": "2026-11-25T08:08:18.468Z",
+    "updated_at": "2026-11-26T08:26:32.210Z",
+    "decided_at": null,
+    "status": "pending"
+  }
+},
+{
+  "model": "appfreelance.proposal",
+  "pk": 5,
+  "fields": {
+    "project": 6,
+    "freelancer": 6,
+    "cover_letter": "dfghjhg",
+    "proposed_budget": "20000.00",
+    "estimated_duration": 11,
+    "created_at": "2026-11-25T08:39:24.419Z",
+    "updated_at": "2026-11-26T08:26:32.210Z",
+    "decided_at": null,
+    "status": "rejected"
+  }
+},
+{
+  "model": "appfreelance.proposal",
+  "pk": 6,
+  "fields": {
+    "project": 7,
+    "freelancer": 6,
+    "cover_letter": "ghjjk",
+    "proposed_budget": "12345.00",
+    "estimated_duration": 9,
+    "created_at": "2026-11-26T08:15:57.915Z",
+    "updated_at": "2026-11-26T08:26:32.210Z",
+    "decided_at": null,
+    "status": "accepted"
+  }
+},
+{
+  "model": "appfreelance.proposal",
+  "pk": 7,
+  "fields": {
+    "project": 6,
+    "freelancer": 3,
+    "cover_letter": "xcvhbgufyfugo",
+    "proposed_budget": "56789.00",
+    "estimated_duration": 17,
+    "created_at": "2026-11-26T08:47:34.890Z",
+    "updated_at": "2026-11-26T08:48:29.657Z",
+    "decided_at": "2026-11-26T08:48:29.657Z",
+    "status": "accepted"
+  }
+},
+{
+  "model": "appfreelance.proposal",
+  "pk": 8,
+  "fields": {
+    "project": 3,
+    "freelancer": 3,
+    "cover_letter": "ddfcjhblbk",
+    "proposed_budget": "1234.00",
+    "estimated_duration": 21,
+    "created_at": "2026-11-26T08:59:45.950Z",
+    "updated_at": "2026-11-26T09:07:03.158Z",
+    "decided_at": "2026-11-26T09:07:03.157Z",
+    "status": "accepted"
+  }
+},
+{
+  "model": "appfreelance.proposal",
+  "pk": 9,
+  "fields": {
+    "project": 10,
+    "freelancer": 6,
+    "cover_letter": "haihello",
+    "proposed_budget": "30000.00",
+    "estimated_duration": 20,
+    "created_at": "2026-11-26T09:22:24.432Z",
+    "updated_at": "2026-11-26T09:23:01.179Z",
+    "decided_at": "2026-11-26T09:23:01.179Z",
+    "status": "accepted"
+  }
+},
+{
+  "model": "appfreelance.contract",
+  "pk": 1,
+  "fields": {
+    "proposal": 6,
+    "status": "completed",
+    "created_at": "2026-11-26T08:17:07.810Z",
+    "updated_at": "2026-11-26T09:26:14.727Z",
+    "completed_at": "2026-11-26T09:26:14.727Z",
+    "cancelled_at": null
+  }
+},
+{
+  "model": "appfreelance.contract",
+  "pk": 2,
+  "fields": {
+    "proposal": 7,
+    "status": "active",
+    "created_at": "2026-11-26T08:48:29.663Z",
+    "updated_at": "2026-11-26T08:48:29.663Z",
+    "completed_at": null,
+    "cancelled_at": null
+  }
+},
+{
+  "model": "appfreelance.contract",
+  "pk": 3,
+  "fields": {
+    "proposal": 8,
+    "status": "cancelled",
+    "created_at": "2026-11-26T09:07:03.174Z",
+    "updated_at": "2026-12-11T07:19:50.891Z",
+    "completed_at": null,
+    "cancelled_at": "2026-12-11T07:19:50.891Z"
+  }
+},
+{
+  "model": "appfreelance.contract",
+  "pk": 4,
+  "fields": {
+    "proposal": 1,
+    "status": "active",
+    "created_at": "2026-11-26T09:12:55.096Z",
+    "updated_at": "2026-11-26T09:12:55.096Z",
+    "completed_at": null,
+    "cancelled_at": null
+  }
+},
+{
+  "model": "appfreelance.contract",
+  "pk": 5,
+  "fields": {
+    "proposal": 9,
+    "status": "active",
+    "created_at": "2026-11-26T09:23:01.187Z",
+    "updated_at": "2026-11-26T09:23:01.187Z",
+    "completed_at": null,
+    "cancelled_at": null
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 1,
+  "fields": {
+    "contract": 1,
+    "sender": 4,
+    "content": "Hai Tessa",
+    "timestamp": "2026-11-28T06:51:28.161Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 2,
+  "fields": {
+    "contract": 3,
+    "sender": 3,
+    "content": "hai",
+    "timestamp": "2026-11-28T06:55:31.799Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 3,
+  "fields": {
+    "contract": 3,
+    "sender": 3,
+    "content": "hello",
+    "timestamp": "2026-11-28T06:55:51.153Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 4,
+  "fields": {
+    "contract": 3,
+    "sender": 4,
+    "content": "gud afternoon",
+    "timestamp": "2026-11-28T07:07:29.874Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 5,
+  "fields": {
+    "contract": 3,
+    "sender": 3,
+    "content": "same to you",
+    "timestamp": "2026-11-28T07:08:49.458Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 6,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": "hello freelancer",
+    "timestamp": "2026-11-30T06:02:06.068Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 7,
+  "fields": {
+    "contract": 4,
+    "sender": 4,
+    "content": "hello freelancer",
+    "timestamp": "2026-11-30T06:04:29.495Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 8,
+  "fields": {
+    "contract": 4,
+    "sender": 4,
+    "content": "haiiii",
+    "timestamp": "2026-11-30T06:05:44.637Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 9,
+  "fields": {
+    "contract": 1,
+    "sender": 6,
+    "content": "haiiii helloo",
+    "timestamp": "2026-11-30T06:11:53.593Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 10,
+  "fields": {
+    "contract": 1,
+    "sender": 6,
+    "content": "ooo",
+    "timestamp": "2026-11-30T06:12:05.780Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 11,
+  "fields": {
+    "contract": 1,
+    "sender": 6,
+    "content": "heehee",
+    "timestamp": "2026-11-30T06:13:35.901Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 12,
+  "fields": {
+    "contract": 1,
+    "sender": 6,
+    "content": "aaa",
+    "timestamp": "2026-11-30T06:21:33.758Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 13,
+  "fields": {
+    "contract": 4,
+    "sender": 4,
+    "content": "hello",
+    "timestamp": "2026-11-30T06:25:34.370Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 14,
+  "fields": {
+    "contract": 4,
+    "sender": 4,
+    "content": "mm",
+    "timestamp": "2026-11-30T06:26:11.352Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 15,
+  "fields": {
+    "contract": 1,
+    "sender": 6,
+    "content": "mmm",
+    "timestamp": "2026-11-30T06:27:26.354Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 16,
+  "fields": {
+    "contract": 4,
+    "sender": 4,
+    "content": "zxcv",
+    "timestamp": "2026-11-30T06:37:04.226Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 17,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": "hhh",
+    "timestamp": "2026-11-30T07:14:20.563Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 18,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "jhdfkgiuh",
+    "timestamp": "2026-11-30T07:16:01.314Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 19,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": "jihuokm,mhvfyxt",
+    "timestamp": "2026-11-30T07:19:07.933Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 20,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "fvbb",
+    "timestamp": "2026-11-30T07:35:14.816Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 21,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "gv",
+    "timestamp": "2026-11-30T07:37:44.098Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 22,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": "nvf",
+    "timestamp": "2026-11-30T07:38:50.986Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 23,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "yu",
+    "timestamp": "2026-11-30T07:41:06.441Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 24,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": "fcg",
+    "timestamp": "2026-11-30T07:41:15.745Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 25,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "fh",
+    "timestamp": "2026-11-30T08:02:26.003Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 26,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": ",hjv",
+    "timestamp": "2026-11-30T08:04:12.003Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 27,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": "jhgf",
+    "timestamp": "2026-11-30T08:14:30.650Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 28,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "ghf",
+    "timestamp": "2026-11-30T08:15:03.168Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 29,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "jfj",
+    "timestamp": "2026-11-30T08:19:42.838Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 30,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": "gh",
+    "timestamp": "2026-11-30T08:20:40.884Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 31,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "pl,mnbv",
+    "timestamp": "2026-11-30T08:23:30.788Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 32,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "asdfasasasassdsdsdsdfdfghhjk",
+    "timestamp": "2026-11-30T08:24:57.334Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 33,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": "qwerty",
+    "timestamp": "2026-11-30T08:31:07.313Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 34,
+  "fields": {
+    "contract": 2,
+    "sender": 4,
+    "content": "5346468",
+    "timestamp": "2026-11-30T08:33:07.501Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 35,
+  "fields": {
+    "contract": 2,
+    "sender": 3,
+    "content": "tgbbbnk",
+    "timestamp": "2026-11-30T08:33:38.895Z",
+    "is_read": true
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 36,
+  "fields": {
+    "contract": 3,
+    "sender": 3,
+    "content": "hai",
+    "timestamp": "2026-11-30T10:24:02.084Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 37,
+  "fields": {
+    "contract": 3,
+    "sender": 3,
+    "content": "ghj",
+    "timestamp": "2026-11-30T10:24:04.115Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 38,
+  "fields": {
+    "contract": 3,
+    "sender": 3,
+    "content": "khbh",
+    "timestamp": "2026-11-30T10:24:05.521Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 39,
+  "fields": {
+    "contract": 3,
+    "sender": 3,
+    "content": "gcg",
+    "timestamp": "2026-11-30T10:24:06.658Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.message",
+  "pk": 40,
+  "fields": {
+    "contract": 3,
+    "sender": 3,
+    "content": "kgvg'h",
+    "timestamp": "2026-11-30T10:24:09.164Z",
+    "is_read": false
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 1,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Completed the project work and submitted for review.",
+    "status": "approved",
+    "submitted_at": "2026-12-01T07:05:10.012Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 2,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Final delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-03T06:38:05.931Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 3,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Updated delivery",
+    "status": "approved",
+    "submitted_at": "2026-12-03T07:07:13.773Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 4,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-03T07:10:39.471Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 5,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-04T06:24:12.398Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 6,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-04T06:26:50.174Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 7,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-04T06:27:45.068Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 8,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-04T06:30:53.570Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 9,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-04T06:41:13.902Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 10,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-04T09:12:08.945Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 11,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-04T09:12:27.780Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 12,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-04T09:14:29.706Z"
+  }
+},
+{
+  "model": "appfreelance.delivery",
+  "pk": 13,
+  "fields": {
+    "contract": 2,
+    "freelancer": 3,
+    "description": "Delivery completed",
+    "status": "submitted",
+    "submitted_at": "2026-12-04T09:16:30.200Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryversion",
+  "pk": 2,
+  "fields": {
+    "delivery": 3,
+    "version_number": 1,
+    "description": "Delivery completed",
+    "created_at": "2026-12-07T08:01:56.107Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryversion",
+  "pk": 3,
+  "fields": {
+    "delivery": 3,
+    "version_number": 2,
+    "description": "Updated delivery",
+    "created_at": "2026-12-07T09:56:48.188Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryversion",
+  "pk": 4,
+  "fields": {
+    "delivery": 3,
+    "version_number": 3,
+    "description": "Updated delivery",
+    "created_at": "2026-12-07T10:14:29.145Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryversion",
+  "pk": 5,
+  "fields": {
+    "delivery": 2,
+    "version_number": 1,
+    "description": "Final delivery completed",
+    "created_at": "2026-12-11T06:20:35.136Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 1,
+  "fields": {
+    "delivery": 4,
+    "version": null,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/4/423abf1e030643c89c6418a2613d7fe4",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-03T07:10:39.848Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 2,
+  "fields": {
+    "delivery": 6,
+    "version": null,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/6/f154606c85e840dca03d1830aef0bef5",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-04T06:26:50.768Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 3,
+  "fields": {
+    "delivery": 10,
+    "version": null,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/10/ae999d13008a4b3b8949d120f6ae5237",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-04T09:12:11.729Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 4,
+  "fields": {
+    "delivery": 11,
+    "version": null,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/11/006f5483956949e980616b117edc6a8c",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-04T09:12:27.919Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 5,
+  "fields": {
+    "delivery": 12,
+    "version": null,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/12/6abd18e1f5384186a196baeb41299c4f",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-04T09:14:32.556Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 6,
+  "fields": {
+    "delivery": 13,
+    "version": null,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/13/d43a6e38cf274bbb9c23b8312a3846de",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-04T09:16:31.473Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 7,
+  "fields": {
+    "delivery": 13,
+    "version": null,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/13/ecb5edba269e49c39df527a50557a5be",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-04T09:16:31.560Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 8,
+  "fields": {
+    "delivery": 3,
+    "version": 2,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/3/794f35411e134e2bb5ac20c4c28348a1",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-07T08:01:57.858Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 9,
+  "fields": {
+    "delivery": 3,
+    "version": 3,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/3/2a006838ad7844e0a58f27d45e8141b3",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-07T09:56:51.685Z"
+  }
+},
+{
+  "model": "appfreelance.deliveryfile",
+  "pk": 10,
+  "fields": {
+    "delivery": 3,
+    "version": 4,
+    "file_name": "freelance-marketplace-project-documentation.pdf",
+    "object_key": "deliveries/3/710e76ee4dea44aebc78f35f9a6aa83d",
+    "content_type": "application/pdf",
+    "file_size": 81072,
+    "uploaded_at": "2026-12-07T10:14:31.669Z"
+  }
+},
+{
+  "model": "appfreelance.deliverystatushistory",
+  "pk": 1,
+  "fields": {
+    "delivery": 3,
+    "status": "submitted",
+    "changed_at": "2026-12-07T07:55:33.092Z"
+  }
+},
+{
+  "model": "appfreelance.deliverystatushistory",
+  "pk": 3,
+  "fields": {
+    "delivery": 3,
+    "status": "revision_requested",
+    "changed_at": "2026-12-07T08:14:59.488Z"
+  }
+},
+{
+  "model": "appfreelance.deliverystatushistory",
+  "pk": 4,
+  "fields": {
+    "delivery": 3,
+    "status": "submitted",
+    "changed_at": "2026-12-07T09:56:48.209Z"
+  }
+},
+{
+  "model": "appfreelance.deliverystatushistory",
+  "pk": 5,
+  "fields": {
+    "delivery": 3,
+    "status": "revision_requested",
+    "changed_at": "2026-12-07T10:12:12.494Z"
+  }
+},
+{
+  "model": "appfreelance.deliverystatushistory",
+  "pk": 6,
+  "fields": {
+    "delivery": 3,
+    "status": "submitted",
+    "changed_at": "2026-12-07T10:14:31.698Z"
+  }
+},
+{
+  "model": "appfreelance.deliverystatushistory",
+  "pk": 7,
+  "fields": {
+    "delivery": 2,
+    "status": "submitted",
+    "changed_at": "2026-12-11T06:20:35.177Z"
+  }
+},
+{
+  "model": "appfreelance.deliverystatushistory",
+  "pk": 8,
+  "fields": {
+    "delivery": 3,
+    "status": "approved",
+    "changed_at": "2026-12-11T06:58:09.445Z"
+  }
+},
+{
+  "model": "appfreelance.wallet",
+  "pk": 1,
+  "fields": {
+    "user": 3,
+    "available_balance": "51110.10",
+    "held_balance": "0.00",
+    "created_at": "2026-12-08T07:46:26.114Z",
+    "updated_at": "2026-12-08T07:46:26.114Z"
+  }
+},
+{
+  "model": "appfreelance.wallet",
+  "pk": 2,
+  "fields": {
+    "user": 1,
+    "available_balance": "0.00",
+    "held_balance": "0.00",
+    "created_at": "2026-12-08T07:54:06.759Z",
+    "updated_at": "2026-12-08T07:54:06.759Z"
+  }
+},
+{
+  "model": "appfreelance.wallet",
+  "pk": 3,
+  "fields": {
+    "user": 2,
+    "available_balance": "0.00",
+    "held_balance": "0.00",
+    "created_at": "2026-12-08T07:54:06.784Z",
+    "updated_at": "2026-12-08T07:54:06.784Z"
+  }
+},
+{
+  "model": "appfreelance.wallet",
+  "pk": 4,
+  "fields": {
+    "user": 4,
+    "available_balance": "8000.00",
+    "held_balance": "0.00",
+    "created_at": "2026-12-08T07:54:06.810Z",
+    "updated_at": "2026-12-11T07:19:50.854Z"
+  }
+},
+{
+  "model": "appfreelance.wallet",
+  "pk": 5,
+  "fields": {
+    "user": 6,
+    "available_balance": "0.00",
+    "held_balance": "0.00",
+    "created_at": "2026-12-08T07:54:06.829Z",
+    "updated_at": "2026-12-08T07:54:06.829Z"
+  }
+},
+{
+  "model": "appfreelance.wallet",
+  "pk": 6,
+  "fields": {
+    "user": 7,
+    "available_balance": "0.00",
+    "held_balance": "0.00",
+    "created_at": "2026-12-08T07:54:06.846Z",
+    "updated_at": "2026-12-08T07:54:06.846Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 1,
+  "fields": {
+    "wallet": 1,
+    "contract": null,
+    "transaction_type": "funding",
+    "amount": "1000.00",
+    "description": "Test ledger entry",
+    "reference_id": "443a94ca-6872-4a63-8a7d-26b3d1ac6d5c",
+    "status": "completed",
+    "created_at": "2026-12-08T07:55:51.636Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 2,
+  "fields": {
+    "wallet": 4,
+    "contract": null,
+    "transaction_type": "funding",
+    "amount": "1000.00",
+    "description": "Wallet funded successfully",
+    "reference_id": "331405cc-f330-4989-a4ce-f81326febbf6",
+    "status": "completed",
+    "created_at": "2026-12-08T08:04:56.839Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 3,
+  "fields": {
+    "wallet": 4,
+    "contract": null,
+    "transaction_type": "funding",
+    "amount": "2000.00",
+    "description": "Wallet funded successfully",
+    "reference_id": "6fe7f303-70c7-482a-ab86-84dceb92752d",
+    "status": "completed",
+    "created_at": "2026-12-08T08:11:18.590Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 4,
+  "fields": {
+    "wallet": 4,
+    "contract": 3,
+    "transaction_type": "hold",
+    "amount": "1234.00",
+    "description": "Funds held for contract",
+    "reference_id": "6ed16c0c-a175-4a57-a8c4-007332eb0208",
+    "status": "completed",
+    "created_at": "2026-12-08T09:01:28.436Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 5,
+  "fields": {
+    "wallet": 4,
+    "contract": null,
+    "transaction_type": "funding",
+    "amount": "5000.00",
+    "description": "Wallet funded successfully",
+    "reference_id": "f50d433e-f13b-4d2a-9736-213fa33ef03f",
+    "status": "completed",
+    "created_at": "2026-12-08T10:07:04.032Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 6,
+  "fields": {
+    "wallet": 4,
+    "contract": null,
+    "transaction_type": "funding",
+    "amount": "56789.00",
+    "description": "Wallet funded successfully",
+    "reference_id": "715c5f85-893f-4712-a695-af97cf351a55",
+    "status": "completed",
+    "created_at": "2026-12-11T06:55:25.262Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 7,
+  "fields": {
+    "wallet": 4,
+    "contract": 2,
+    "transaction_type": "hold",
+    "amount": "56789.00",
+    "description": "Funds held for contract",
+    "reference_id": "7c25753c-dc62-49b5-b821-7cc4512df345",
+    "status": "completed",
+    "created_at": "2026-12-11T06:56:24.352Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 8,
+  "fields": {
+    "wallet": 4,
+    "contract": 2,
+    "transaction_type": "release",
+    "amount": "56789.00",
+    "description": "Payment released from held balance",
+    "reference_id": "e413e116-d7bd-4232-b7fc-7f98f77eb587",
+    "status": "completed",
+    "created_at": "2026-12-11T06:58:09.439Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 9,
+  "fields": {
+    "wallet": 1,
+    "contract": 2,
+    "transaction_type": "release",
+    "amount": "51110.10",
+    "description": "Payment received after 10% platform fee",
+    "reference_id": "35e1daec-d952-416b-83f1-6e5a58f0259e",
+    "status": "completed",
+    "created_at": "2026-12-11T06:58:09.441Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 10,
+  "fields": {
+    "wallet": 1,
+    "contract": 2,
+    "transaction_type": "platform_fee",
+    "amount": "5678.90",
+    "description": "10% platform fee deducted",
+    "reference_id": "472353aa-296e-4cad-ac08-9f509e648e3a",
+    "status": "completed",
+    "created_at": "2026-12-11T06:58:09.442Z"
+  }
+},
+{
+  "model": "appfreelance.ledgerentry",
+  "pk": 11,
+  "fields": {
+    "wallet": 4,
+    "contract": 3,
+    "transaction_type": "refund",
+    "amount": "1234.00",
+    "description": "Contract cancellation refund",
+    "reference_id": "b67a14ac-1802-41f6-b843-496a05e8df31",
+    "status": "completed",
+    "created_at": "2026-12-11T07:19:50.880Z"
+  }
+}
+]

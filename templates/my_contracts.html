@@ -6,6 +6,11 @@
 <body>
 
 <h2>My Contracts</h2>
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
 
 {% for contract in contracts %}
 
@@ -25,6 +30,7 @@
 
         {% if user == contract.proposal.project.client %}
             <form method="POST" action="{% url 'fund_contract' contract.id %}">
+                <p>Contract ID: {{ contract.id }}</p>
                 {% csrf_token %}
                 <button type="submit">Fund Contract</button>
             </form>

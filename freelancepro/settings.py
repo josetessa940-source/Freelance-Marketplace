@@ -91,11 +91,18 @@ ASGI_APPLICATION = 'freelancepro.asgi.application'
 
 DATABASES = {
     'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'freelance_db',
+        'USER': 'postgres',
+        'PASSWORD': 'tessa2210',
+        'HOST': '127.0.0.1',
+        'PORT': '5432',
+    },
+    'sqlite_old': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    },
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators

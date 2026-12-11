@@ -25,7 +25,7 @@ import uuid
 from .s3_storage import upload_file_to_s3
 from .s3_storage import generate_presigned_download_url
 import os
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation,ROUND_HALF_UP
 import mimetypes
 # Create your views here.
 
@@ -579,21 +579,81 @@ def cancel_contract(request, id):
     if not request.user.is_authenticated:
         return redirect('logn')
 
-    contract = get_object_or_404(Contract, id=id)
+    if request.method != "POST":
+        return redirect('my_contracts')
 
-    if request.method == "POST":
-        if request.user not in [
-            contract.proposal.project.client,
-            contract.proposal.freelancer]:
+    with transaction.atomic():
+        contract = get_object_or_404(
+            Contract.objects.select_for_update().select_related(
+                'proposal__project__client',
+                'proposal__freelancer'
+            ),
+            id=id
+        )
+
+        client = contract.proposal.project.client
+        freelancer = contract.proposal.freelancer
+
+        if request.user not in [client, freelancer]:
             return redirect('profile')
 
-        if contract.status == 'active':
-            contract.status = 'cancelled'
-            contract.cancelled_at = timezone.now()
-            contract.save()
-            messages.success(request, "Contract cancelled successfully!")
+        if contract.status != 'active':
+            messages.error(request, "Contract cannot be cancelled.")
+            return redirect('my_contracts')
 
-    return redirect('profile')
+        client_wallet = Wallet.objects.select_for_update().get(
+            user=client
+        )
+
+        hold_entry = LedgerEntry.objects.filter(
+            contract=contract,
+            wallet=client_wallet,
+            transaction_type='hold'
+        ).first()
+
+        if hold_entry:
+            if LedgerEntry.objects.filter(
+                contract=contract,
+                transaction_type='release'
+            ).exists():
+                messages.error(
+                    request, "Payment has already been released."
+                )
+                return redirect('my_contracts')
+
+            if LedgerEntry.objects.filter(
+                contract=contract,
+                transaction_type='refund'
+            ).exists():
+                messages.error(
+                    request, "Contract amount already refunded."
+                )
+                return redirect('my_contracts')
+
+            amount = hold_entry.amount
+
+            if client_wallet.held_balance < amount:
+                messages.error(request, "Insufficient held balance.")
+                return redirect('my_contracts')
+
+            client_wallet.held_balance -= amount
+            client_wallet.available_balance += amount
+            client_wallet.save()
+
+            LedgerEntry.objects.create(
+                wallet=client_wallet,
+                contract=contract,
+                transaction_type='refund',
+                amount=amount,
+                description='Contract cancellation refund'
+            )
+
+        contract.status = 'cancelled'
+        contract.cancelled_at = timezone.now()
+        contract.save()
+
+    messages.success(request, "Contract cancelled and refund processed!")
+    return redirect('my_contracts')
 
 def my_contracts(request):
     if not request.user.is_authenticated:
@@ -797,53 +857,173 @@ def download_delivery_file(request, file_id):
 
     return Response({'download_url': url})
 
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def review_delivery(request, delivery_id):
 
     if not request.user.is_client:
         return Response(
-            {'error': 'Only clients can review deliveries.'},status=status.HTTP_403_FORBIDDEN)
-
-    try:
-        delivery = Delivery.objects.select_related('contract__proposal__project').get(id=delivery_id)
-
-    except Delivery.DoesNotExist:
-        return Response(
-            {'error': 'Delivery not found.'},
-            status=status.HTTP_404_NOT_FOUND)
-
-    client = delivery.contract.proposal.project.client
-
-    if request.user != client:
-        return Response(
-            {'error': 'You are not authorized to review this delivery.'},
-            status=status.HTTP_403_FORBIDDEN)
-
-    if delivery.status != 'submitted':
-        return Response(
-            {'error': 'Only submitted deliveries can be reviewed.'},
-            status=status.HTTP_400_BAD_REQUEST)
+            {'error': 'Only clients can review deliveries.'},
+            status=status.HTTP_403_FORBIDDEN
+        )
 
     action = request.data.get('action')
 
-    if action == 'approve':
-        delivery.status = 'approved'
-
-    elif action == 'revision':
-        delivery.status = 'revision_requested'
-
-    else:
+    if action not in ['approve', 'revision']:
         return Response(
             {'error': 'Invalid action. Use approve or revision.'},
-            status=status.HTTP_400_BAD_REQUEST)
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
-    delivery.save(update_fields=['status'])
-    DeliveryStatusHistory.objects.create(delivery=delivery,status=delivery.status)
+    with transaction.atomic():
+
+        try:
+            delivery = Delivery.objects.select_for_update().select_related(
+                'contract__proposal__project',
+                'contract__proposal__freelancer'
+            ).get(id=delivery_id)
+
+        except Delivery.DoesNotExist:
+            return Response(
+                {'error': 'Delivery not found.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        client = delivery.contract.proposal.project.client
+        freelancer = delivery.contract.proposal.freelancer
+        contract = delivery.contract
+
+        if request.user != client:
+            return Response(
+                {'error': 'You are not authorized to review this delivery.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        if delivery.status != 'submitted':
+            return Response(
+                {'error': 'Only submitted deliveries can be reviewed.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if action == 'revision':
+            delivery.status = 'revision_requested'
+            delivery.save(update_fields=['status'])
+
+            DeliveryStatusHistory.objects.create(
+                delivery=delivery,
+                status='revision_requested'
+            )
+
+            return Response({
+                'message': 'Revision requested successfully.',
+                'delivery_id': delivery.id,
+                'status': delivery.status
+            }, status=status.HTTP_200_OK)
+
+        # Lock both wallets in consistent ID order
+        wallets = Wallet.objects.select_for_update().filter(
+            user__in=[client, freelancer]
+        ).order_by('id')
+
+        wallet_map = {
+            wallet.user_id: wallet for wallet in wallets
+        }
+
+        client_wallet = wallet_map.get(client.id)
+        freelancer_wallet = wallet_map.get(freelancer.id)
+
+        if not client_wallet or not freelancer_wallet:
+            return Response(
+                {'error': 'Wallet not found.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        hold_entry = LedgerEntry.objects.filter(
+            contract=contract,
+            transaction_type='hold',
+            wallet=client_wallet
+        ).first()
+
+        if not hold_entry:
+            return Response(
+                {'error': 'Contract has not been funded.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if LedgerEntry.objects.filter(
+            contract=contract,
+            transaction_type='release',
+            wallet=client_wallet
+        ).exists():
+            return Response(
+                {'error': 'Payment has already been released.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        amount = hold_entry.amount
+
+        if client_wallet.held_balance < amount:
+            return Response(
+                {'error': 'Insufficient held balance.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        platform_fee = (amount * Decimal('0.10')).quantize(
+            Decimal('0.01'),
+            rounding=ROUND_HALF_UP
+        )
+
+        freelancer_amount = amount - platform_fee
+
+        client_wallet.held_balance -= amount
+        client_wallet.save(update_fields=['held_balance'])
+
+        freelancer_wallet.available_balance += freelancer_amount
+        freelancer_wallet.save(update_fields=['available_balance'])
+
+        LedgerEntry.objects.create(
+            wallet=client_wallet,
+            contract=contract,
+            transaction_type='release',
+            amount=amount,
+            description='Payment released from held balance'
+        )
+
+        LedgerEntry.objects.create(
+            wallet=freelancer_wallet,
+            contract=contract,
+            transaction_type='release',
+            amount=freelancer_amount,
+            description='Payment received after 10% platform fee'
+        )
+
+        LedgerEntry.objects.create(
+            wallet=freelancer_wallet,
+            contract=contract,
+            transaction_type='platform_fee',
+            amount=platform_fee,
+            description='10% platform fee deducted'
+        )
+
+        delivery.status = 'approved'
+        delivery.save(update_fields=['status'])
+
+        DeliveryStatusHistory.objects.create(
+            delivery=delivery,
+            status='approved'
+        )
 
     return Response({
-        'message': 'Delivery status updated successfully.',
-        'delivery_id': delivery.id,'status': delivery.status}, status=status.HTTP_200_OK)
+        'message': 'Delivery approved and payment released successfully.',
+        'delivery_id': delivery.id,
+        'status': delivery.status,
+        'contract_amount': str(amount),
+        'platform_fee': str(platform_fee),
+        'freelancer_amount': str(freelancer_amount)
+    }, status=status.HTTP_200_OK)
+
+
 
 def wallet_view(request):
     if not request.user.is_authenticated:
