@@ -177,3 +177,19 @@ class LedgerEntry(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     def __str__(self):
         return f"{self.wallet.user.username} - {self.transaction_type}"
+
+
+class Invoice(models.Model):
+    contract = models.OneToOneField(Contract,on_delete=models.PROTECT,related_name='invoice')
+    invoice_number = models.CharField(max_length=50, unique=True)
+    client = models.ForeignKey(CustomUser,on_delete=models.PROTECT,related_name='client_invoices')
+    freelancer = models.ForeignKey(CustomUser,on_delete=models.PROTECT,related_name='freelancer_invoices')
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    project = models.ForeignKey(Project,on_delete=models.PROTECT,null=True,blank=True)
+    line_items = models.JSONField(default=list)
+    fees = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    tax = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    issued_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20,choices=[('issued', 'Issued'),('paid', 'Paid'),],default='issued')
+    def __str__(self):
+        return self.invoice_number

@@ -27,6 +27,10 @@ from .s3_storage import generate_presigned_download_url
 import os
 from decimal import Decimal, InvalidOperation,ROUND_HALF_UP
 import mimetypes
+from django.db.models import Q
+from django.contrib.auth.decorators import login_required
+from reportlab.pdfgen import canvas
+from io import BytesIO
 # Create your views here.
 
 def home(request):
@@ -682,9 +686,7 @@ def chat_room(request,contract_id):
 def submit_delivery(request):
     if not request.user.is_freelancer:
         return Response(
-            {'error': 'Only freelancers can submit deliveries.'},
-            status=status.HTTP_403_FORBIDDEN
-        )
+            {'error': 'Only freelancers can submit deliveries.'},status=status.HTTP_403_FORBIDDEN)
 
     serializer = DeliverySerializer(data=request.data)
     delivery_id = request.data.get('delivery_id')
@@ -695,72 +697,50 @@ def submit_delivery(request):
         if contract.proposal.freelancer != request.user:
             return Response(
                 {'error': 'You are not authorized for this contract.'},
-                status=status.HTTP_403_FORBIDDEN
-            )
+                status=status.HTTP_403_FORBIDDEN)
 
         if contract.status != 'active':
             return Response(
-                {'error': 'Contract is not active.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+                {'error': 'Contract is not active.'},status=status.HTTP_400_BAD_REQUEST)
 
         files = request.FILES.getlist('files')
 
         MAX_FILE_SIZE = 10 * 1024 * 1024
 
-        ALLOWED_EXTENSIONS = [
-            '.pdf', '.doc', '.docx',
-            '.jpg', '.jpeg', '.png'
-        ]
+        ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx','.jpg', '.jpeg', '.png']
 
         for file in files:
             if not file.name or '..' in file.name:
-                return Response(
-                    {'error': 'Invalid file name.'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                return Response({'error': 'Invalid file name.'},status=status.HTTP_400_BAD_REQUEST)
 
             if file.size > MAX_FILE_SIZE:
                 return Response(
-                    {'error': 'File size exceeds the limit.'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                    {'error': 'File size exceeds the limit.'},status=status.HTTP_400_BAD_REQUEST)
 
             ext = os.path.splitext(file.name)[1].lower()
 
             if ext not in ALLOWED_EXTENSIONS:
                 return Response(
                     {'error': f'{file.name} is not an allowed file type.'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                    status=status.HTTP_400_BAD_REQUEST)
 
         if delivery_id:
             try:
-                delivery = Delivery.objects.get(
-                    id=delivery_id,
-                    freelancer=request.user
-                )
+                delivery = Delivery.objects.get(id=delivery_id,freelancer=request.user)
             except Delivery.DoesNotExist:
                 return Response(
-                    {'error': 'Delivery not found.'},
-                    status=status.HTTP_404_NOT_FOUND
-                )
+                    {'error': 'Delivery not found.'},status=status.HTTP_404_NOT_FOUND)
 
             if delivery.status != 'revision_requested':
                 return Response(
                     {'error': 'Only revision-requested deliveries can be resubmitted.'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                    status=status.HTTP_400_BAD_REQUEST)
 
             if delivery.contract != contract:
                 return Response(
-                    {'error': 'Contract mismatch.'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                    {'error': 'Contract mismatch.'},status=status.HTTP_400_BAD_REQUEST)
 
-            last_version = delivery.versions.order_by(
-                '-version_number'
-            ).first()
+            last_version = delivery.versions.order_by('-version_number').first()
 
             if last_version:
                 next_version = last_version.version_number + 1
@@ -774,12 +754,7 @@ def submit_delivery(request):
             next_version = 1
 
         version = DeliveryVersion.objects.create(
-            delivery=delivery,
-            version_number=next_version,
-            description=delivery.description
-        )
-
-
+            delivery=delivery,version_number=next_version,description=delivery.description)
         # DeliveryStatusHistory.objects.create(
         #     delivery=delivery,
         #     status='submitted'
@@ -791,43 +766,24 @@ def submit_delivery(request):
 
                 if not object_key.startswith(f"deliveries/{delivery.id}/"):
                     return Response(
-                        {'error': 'Invalid object key.'},
-                        status=status.HTTP_400_BAD_REQUEST
-                    )
+                        {'error': 'Invalid object key.'},status=status.HTTP_400_BAD_REQUEST)
 
                 upload_file_to_s3(file, object_key)
 
                 DeliveryFile.objects.create(
-                    delivery=delivery,
-                    version=version,
-                    file_name=file.name,
-                    object_key=object_key,
-                    content_type=file.content_type or 'application/octet-stream',
-                    file_size=file.size
-                )
+                    delivery=delivery,version=version,file_name=file.name,object_key=object_key,
+                    content_type=file.content_type or 'application/octet-stream',file_size=file.size)
         except Exception as e:
             return Response(
-                {'error': f'File upload failed: {str(e)}'},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+                {'error': f'File upload failed: {str(e)}'},status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         delivery.status = 'submitted'
         delivery.save(update_fields=['description', 'status'])
-        DeliveryStatusHistory.objects.create(
-            delivery=delivery,
-            status='submitted'
-        )
+        DeliveryStatusHistory.objects.create(delivery=delivery, status='submitted')
 
-        return Response({
-            'message': 'Delivery submitted successfully.',
-            'delivery_id': delivery.id,
-            'version': next_version,
-            'status': delivery.status
-        }, status=status.HTTP_201_CREATED)
+        return Response({'message': 'Delivery submitted successfully.','delivery_id': delivery.id,
+            'version': next_version,'status': delivery.status}, status=status.HTTP_201_CREATED)
 
-    return Response(
-            serializer.errors,
-            status=status.HTTP_400_BAD_REQUEST
-        )
+    return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(['GET'])
@@ -1003,11 +959,17 @@ def review_delivery(request, delivery_id):
             contract=contract,
             transaction_type='platform_fee',
             amount=platform_fee,
-            description='10% platform fee deducted'
-        )
+            description='10% platform fee deducted')
 
         delivery.status = 'approved'
         delivery.save(update_fields=['status'])
+        Invoice.objects.get_or_create(
+            contract=contract,defaults={
+                'invoice_number': f'INV-{contract.id:06d}','client': client,
+                'freelancer': freelancer,'project': contract.proposal.project,'line_items': [
+                    {
+                        'description': contract.proposal.project.title,'amount': str(amount)}],
+                'amount': amount,'fees': platform_fee,'tax': Decimal('0.00'),'status': 'paid'})
 
         DeliveryStatusHistory.objects.create(
             delivery=delivery,
@@ -1126,3 +1088,50 @@ def fund_contract(request, id):
                 messages.success(request, "Contract funded successfully!")
 
     return redirect('my_contracts')
+
+
+@login_required
+def my_invoices(request):
+    invoices = Invoice.objects.filter(
+        Q(client=request.user) |
+        Q(freelancer=request.user)).select_related('contract', 'project')
+
+    return render(request, 'my_invoices.html', {'invoices': invoices})
+
+
+@login_required
+def download_invoice(request, invoice_id):
+    invoice = get_object_or_404(
+        Invoice.objects.filter(
+            Q(client=request.user) | Q(freelancer=request.user)
+        ),
+        id=invoice_id
+    )
+
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer)
+
+    pdf.setFont("Helvetica-Bold", 18)
+    pdf.drawString(180, 800, "INVOICE")
+
+    pdf.setFont("Helvetica", 12)
+    pdf.drawString(50, 750, f"Invoice Number: {invoice.invoice_number}")
+    pdf.drawString(50, 720, f"Project: {invoice.project.title if invoice.project else 'N/A'}")
+    pdf.drawString(50, 690, f"Client: {invoice.client.username}")
+    pdf.drawString(50, 660, f"Freelancer: {invoice.freelancer.username}")
+    pdf.drawString(50, 630, f"Amount: Rs. {invoice.amount}")
+    pdf.drawString(50, 600, f"Fees: Rs. {invoice.fees}")
+    pdf.drawString(50, 570, f"Tax: Rs. {invoice.tax}")
+    pdf.drawString(50, 540, f"Status: {invoice.status}")
+    pdf.drawString(50, 510, f"Issue Date: {invoice.issued_at}")
+
+    pdf.save()
+
+    buffer.seek(0)
+
+    response = HttpResponse(buffer, content_type='application/pdf')
+    response['Content-Disposition'] = (
+        f'attachment; filename="{invoice.invoice_number}.pdf"'
+    )
+
+    return response

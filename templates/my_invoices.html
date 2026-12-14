@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice</title>
+</head>
+<body>
+<h2>My Invoices</h2>
+{% if invoices %}
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Invoice Number</th>
+        <th>Project</th>
+        <th>Amount</th>
+        <th>Fees</th>
+        <th>Tax</th>
+        <th>Status</th>
+        <th>Issue Date</th>
+        <th>Download</th>
+    </tr>
+
+    {% for invoice in invoices %}
+    <tr>
+        <td>{{ invoice.invoice_number }}</td>
+        <td>{{ invoice.project.title }}</td>
+        <td>₹{{ invoice.amount }}</td>
+        <td>₹{{ invoice.fees }}</td>
+        <td>₹{{ invoice.tax }}</td>
+        <td>{{ invoice.status }}</td>
+        <td>{{ invoice.issued_at }}</td>
+        <td>
+            <a href="{% url 'download_invoice' invoice.id %}">Download PDF</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% else %}
+<p>No invoices available.</p>
+{% endif %}
+</body>
+</html>

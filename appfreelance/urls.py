@@ -39,4 +39,6 @@ urlpatterns = [
     path('api/v1/deliveries/<int:delivery_id>/review/',views.review_delivery,name='review_delivery'),
     path('wallet/', views.wallet_view, name='wallet'),
     path('fund_contract/<int:id>/', views.fund_contract, name='fund_contract'),
+    path('my_invoices/', views.my_invoices, name='my_invoices'),
+    path('download_invoice/<int:invoice_id>/', views.download_invoice, name='download_invoice'),
 ]
