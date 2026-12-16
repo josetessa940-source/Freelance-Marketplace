@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Notifications</title>
+</head>
+<body>
+
+    <h1>Freelance Marketplace</h1>
+
+    <hr>
+
+    <h2>My Notifications</h2>
+
+    {% for notification in notifications %}
+
+        <div style="border: 1px solid #ddd; padding: 15px; margin: 10px 0;">
+
+            <p>{{ notification.message }}</p>
+
+            <small>{{ notification.created_at }}</small>
+
+            {% if notification.is_read %}
+                <p><strong>Read</strong></p>
+            {% else %}
+                <p><strong>Unread</strong></p>
+
+                <a href="{% url 'mark_notification_read_page' notification.id %}">
+                    Mark as Read
+                </a>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No notifications available.</p>
+
+    {% endfor %}
+
+    <hr>
+
+    <a href="{% url 'home' %}">Back to Home</a>
+
+</body>
+</html>

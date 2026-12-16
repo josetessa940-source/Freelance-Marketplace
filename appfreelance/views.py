@@ -31,6 +31,7 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from reportlab.pdfgen import canvas
 from io import BytesIO
+from .tasks import send_notification_email
 # Create your views here.
 
 def home(request):
@@ -975,6 +976,22 @@ def review_delivery(request, delivery_id):
             delivery=delivery,
             status='approved'
         )
+        # Create in-app notification for freelancer
+        Notification.objects.create(
+            user=freelancer,
+            message=(
+                f"Your payment for the project "
+                f"'{contract.proposal.project.title}' "
+                f"has been released successfully."
+            )
+        )
+        transaction.on_commit(
+            lambda: send_notification_email.delay(
+                "Payment Released Successfully",
+                f"Your payment for the project '{contract.proposal.project.title}' has been released successfully.",
+                freelancer.email
+            )
+        )
 
     return Response({
         'message': 'Delivery approved and payment released successfully.',
@@ -1135,3 +1152,56 @@ def download_invoice(request, invoice_id):
     )
 
     return response
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def notification_list(request):
+    notifications = Notification.objects.filter(
+        user=request.user
+    ).order_by('-created_at')
+
+    serializer = NotificationSerializer(notifications, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def mark_notification_read(request, notification_id):
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        user=request.user
+    )
+
+    notification.is_read = True
+    notification.save()
+
+    return Response({
+        'message': 'Notification marked as read successfully.',
+        'notification_id': notification.id,
+        'is_read': notification.is_read
+    })
+
+@login_required
+def notifications_page(request):
+    notifications = Notification.objects.filter(
+        user=request.user
+    ).order_by('-created_at')
+
+    return render(request, 'notifications.html', {
+        'notifications': notifications
+    })
+
+
+@login_required
+def mark_notification_read_page(request, notification_id):
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        user=request.user
+    )
+
+    notification.is_read = True
+    notification.save()
+
+    return redirect('notifications_page')

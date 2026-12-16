@@ -41,4 +41,10 @@ urlpatterns = [
     path('fund_contract/<int:id>/', views.fund_contract, name='fund_contract'),
     path('my_invoices/', views.my_invoices, name='my_invoices'),
     path('download_invoice/<int:invoice_id>/', views.download_invoice, name='download_invoice'),
+    path('api/v1/notifications/', views.notification_list, name='notification_list'),
+    path('api/v1/notifications/<int:notification_id>/read/',
+         views.mark_notification_read, name='mark_notification_read'),
+    path('notifications/', views.notifications_page, name='notifications_page'),
+    path('notifications/<int:notification_id>/read/',
+         views.mark_notification_read_page, name='mark_notification_read_page'),
 ]
