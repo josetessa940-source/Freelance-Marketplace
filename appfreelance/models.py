@@ -201,3 +201,26 @@ class Notification(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     def __str__(self):
         return f"{self.user.username} - Notification"
+
+class Review(models.Model):
+    contract = models.ForeignKey(Contract, on_delete=models.CASCADE, related_name='reviews')
+    reviewer = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='given_reviews')
+    reviewee = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='received_reviews')
+    rating = models.PositiveSmallIntegerField()
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['contract', 'reviewer'],name='unique_review_per_contract_reviewer')]
+    def __str__(self):
+        return f"{self.reviewer.username} reviewed {self.reviewee.username}"
+
+
+class ReviewReport(models.Model):
+    review = models.ForeignKey(Review,on_delete=models.CASCADE,related_name='reports')
+    reported_by = models.ForeignKey(CustomUser,on_delete=models.CASCADE,related_name='review_reports')
+    reason = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_resolved = models.BooleanField(default=False)
+    def __str__(self):
+        return f"Report for Review {self.review.id}"

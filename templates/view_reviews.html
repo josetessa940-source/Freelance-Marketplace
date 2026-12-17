@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Reviews</title>
+</head>
+<body>
+
+<h2>Reviews - {{ contract.proposal.project.title }}</h2>
+
+{% for review in reviews %}
+
+    <hr>
+
+    <p><strong>Reviewer:</strong> {{ review.reviewer.username }}</p>
+
+    <p><strong>Reviewed User:</strong> {{ review.reviewee.username }}</p>
+
+    <p><strong>Rating:</strong> {{ review.rating }}/5</p>
+
+    <p><strong>Comment:</strong> {{ review.comment|default:"No comment provided" }}</p>
+
+    <p><strong>Date:</strong> {{ review.created_at }}</p>
+{% if review.reviewer != request.user %}
+    <form method="POST" action="{% url 'report_review' review.id %}">
+        {% csrf_token %}
+
+        <textarea name="reason" placeholder="Enter report reason" required></textarea>
+
+        <button type="submit">Report Review</button>
+    </form>
+{% endif %}
+
+{% empty %}
+
+    <p>No reviews available.</p>
+
+{% endfor %}
+
+<a href="{% url 'my_contracts' %}">Back to My Contracts</a>
+
+</body>
+</html>

@@ -45,6 +45,28 @@
     <br>
     <a href="{% url 'my_invoices' %}">My Invoices</a><br>
     <a href="{% url 'notifications_page' %}">My Notifications</a><br>
+    {% if freelancer_form and analytics %}
+    <hr>
+    <h3>Freelancer Dashboard Analytics</h3>
+
+    <p>Total Proposals: {{ analytics.total_proposals }}</p>
+    <p>Accepted Proposals: {{ analytics.accepted_proposals }}</p>
+    <p>Acceptance Rate: {{ analytics.acceptance_rate }}%</p>
+    <p>Active Projects: {{ analytics.active_projects }}</p>
+    <p>Completed Projects: {{ analytics.completed_projects }}</p>
+    <p>Released Earnings: ₹{{ analytics.released_earnings }}</p>
+    <p>Held Earnings: ₹{{ analytics.held_earnings }}</p>
+    <p>Review Count: {{ analytics.review_count }}</p>
+    <p>Average Rating: {{ analytics.average_rating }}</p>
+
+    <h4>Monthly Earnings</h4>
+
+    {% for item in analytics.monthly_trends %}
+        <p>{{ item.month|date:"M Y" }}: ₹{{ item.earnings }}</p>
+    {% empty %}
+        <p>No monthly earnings available.</p>
+    {% endfor %}
+{% endif %}
     <button type="submit">Update Profile</button>
 </form>
 </body>

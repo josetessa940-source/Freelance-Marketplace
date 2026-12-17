@@ -1,4 +1,4 @@
-from django.shortcuts import render,redirect,get_object_or_404
+from django.shortcuts import redirect
 from django.http import HttpResponse
 from .models import *
 from .forms import *
@@ -15,7 +15,6 @@ from django.core.mail import send_mail
 from django.urls import reverse
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.db import transaction
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -27,11 +26,15 @@ from .s3_storage import generate_presigned_download_url
 import os
 from decimal import Decimal, InvalidOperation,ROUND_HALF_UP
 import mimetypes
-from django.db.models import Q
+from django.db.models import Q, Count, Avg, Sum
+from django.db.models.functions import TruncMonth
 from django.contrib.auth.decorators import login_required
 from reportlab.pdfgen import canvas
 from io import BytesIO
 from .tasks import send_notification_email
+from django.shortcuts import get_object_or_404, render
+from django.http import HttpResponseForbidden
+from django.db import IntegrityError, transaction
 # Create your views here.
 
 def home(request):
@@ -144,6 +147,8 @@ def verify_email(request,uidb64,token):
         return HttpResponse("Email verified Successfully.")
     return HttpResponse("Invalid or expired verification link.")
 
+
+
 def profile(request):
     if not request.user.is_authenticated:
         return redirect('logn')
@@ -156,25 +161,30 @@ def profile(request):
 
     if request.user.is_freelancer:
         freelancer, created = FreelancerProfile.objects.get_or_create(
-            user=request.user)
+            user=request.user
+        )
         freelancer_form = FreelancerProfileForm(instance=freelancer)
 
     if request.user.is_client:
         client, created = ClientProfile.objects.get_or_create(
-            user=request.user)
+            user=request.user
+        )
         client_form = ClientProfileForm(instance=client)
 
     if request.method == "POST":
         user_form = UserProfileForm(
-            request.POST, instance=request.user)
+            request.POST, instance=request.user
+        )
 
         if request.user.is_freelancer:
             freelancer_form = FreelancerProfileForm(
-                request.POST, instance=freelancer)
+                request.POST, instance=freelancer
+            )
 
         if request.user.is_client:
             client_form = ClientProfileForm(
-                request.POST, instance=client)
+                request.POST, instance=client
+            )
 
         if user_form.is_valid():
             if freelancer_form is None or freelancer_form.is_valid():
@@ -189,11 +199,190 @@ def profile(request):
                         client_form.save()
 
                     messages.success(
-                        request, "Profile updated successfully!")
+                        request, "Profile updated successfully!"
+                    )
                     return redirect('profile')
 
+    # Freelancer Dashboard Analytics
+    analytics = {}
+
+    if request.user.is_freelancer:
+
+        # Total proposals
+        total_proposals = Proposal.objects.filter(
+            freelancer=request.user
+        ).count()
+
+        # Accepted proposals
+        accepted_proposals = Proposal.objects.filter(
+            freelancer=request.user,
+            status='accepted'
+        ).count()
+
+        # Acceptance rate
+        if total_proposals > 0:
+            acceptance_rate = (
+                accepted_proposals / total_proposals
+            ) * 100
+        else:
+            acceptance_rate = 0
+
+        # Active contracts
+        active_projects = Contract.objects.filter(
+            proposal__freelancer=request.user,
+            status='active'
+        ).count()
+
+        # Completed contracts
+        completed_projects = Contract.objects.filter(
+            proposal__freelancer=request.user,
+            status='completed'
+        ).count()
+
+        # Released earnings (net freelancer payment)
+        released_earnings = LedgerEntry.objects.filter(
+            wallet__user=request.user,
+            transaction_type='release',
+            status='completed'
+        ).aggregate(
+            total=Sum('amount')
+        )['total'] or Decimal('0.00')
+
+        # Held earnings from active contracts
+        held_earnings = LedgerEntry.objects.filter(
+            transaction_type='hold',
+            status='completed',
+            contract__proposal__freelancer=request.user,
+            contract__status='active'
+        ).aggregate(
+            total=Sum('amount')
+        )['total'] or Decimal('0.00')
+
+        # Review count
+        review_count = Review.objects.filter(
+            reviewee=request.user
+        ).count()
+
+        # Average rating
+        average_rating = Review.objects.filter(
+            reviewee=request.user
+        ).aggregate(
+            average=Avg('rating')
+        )['average'] or 0
+
+        # Monthly earnings trend
+        monthly_trends = LedgerEntry.objects.filter(
+            wallet__user=request.user,
+            transaction_type='release',
+            status='completed'
+        ).annotate(
+            month=TruncMonth('created_at')
+        ).values(
+            'month'
+        ).annotate(
+            earnings=Sum('amount')
+        ).order_by('month')
+
+        analytics = {
+            'total_proposals': total_proposals,
+            'accepted_proposals': accepted_proposals,
+            'acceptance_rate': round(acceptance_rate, 2),
+            'active_projects': active_projects,
+            'completed_projects': completed_projects,
+            'released_earnings': released_earnings,
+            'held_earnings': held_earnings,
+            'review_count': review_count,
+            'average_rating': round(average_rating, 2),
+            'monthly_trends': monthly_trends,
+        }
+
     return render(request, 'profile.html', {
-        'user_form': user_form,'freelancer_form': freelancer_form,'client_form': client_form})
+        'user_form': user_form,
+        'freelancer_form': freelancer_form,
+        'client_form': client_form,
+        'analytics': analytics
+    })
+
+
+def admin_analytics_login(request):
+
+    if request.method == "POST":
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        print("USERNAME:", username)
+        print("PASSWORD RECEIVED:", bool(password))
+
+        user = authenticate(request, username=username, password=password)
+
+        print("AUTHENTICATED USER:", user)
+
+        if user is not None and user.is_superuser:
+            login(request, user)
+            request.session['admin_analytics_verified'] = True
+            return redirect('admin_analytics')
+        else:
+            messages.error(request, "Invalid admin username or password.")
+
+    return render(request, 'admin_analytics_login.html')
+
+def admin_analytics(request):
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return redirect('admin_analytics_login')
+
+    if not request.session.get('admin_analytics_verified'):
+        return redirect('admin_analytics_login')
+
+    analytics = {
+        'total_users': CustomUser.objects.count(),
+        'total_clients': CustomUser.objects.filter(is_client=True).count(),
+        'total_freelancers': CustomUser.objects.filter(is_freelancer=True).count(),
+
+        'total_projects': Project.objects.count(),
+        'published_projects': Project.objects.filter(status='published').count(),
+
+        'total_proposals': Proposal.objects.count(),
+        'accepted_proposals': Proposal.objects.filter(status='accepted').count(),
+
+        'total_contracts': Contract.objects.count(),
+        'active_contracts': Contract.objects.filter(status='active').count(),
+        'completed_contracts': Contract.objects.filter(status='completed').count(),
+
+        'total_reviews': Review.objects.count(),
+        'total_reports': ReviewReport.objects.count(),
+        'pending_reports': ReviewReport.objects.filter(is_resolved=False).count(),
+
+        'total_transactions': LedgerEntry.objects.count(),
+        'total_released_amount': LedgerEntry.objects.filter(
+            transaction_type='release',
+            status='completed'
+        ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00'),
+
+        'total_held_amount': Wallet.objects.aggregate(
+            total=Sum('held_balance')
+        )['total'] or Decimal('0.00'),
+    }
+
+    audit_records = LedgerEntry.objects.select_related(
+        'wallet__user', 'contract'
+    ).order_by('-created_at')[:50]
+
+    delivery_records = DeliveryStatusHistory.objects.select_related(
+        'delivery'
+    ).order_by('-changed_at')[:50]
+
+    review_reports = ReviewReport.objects.select_related(
+        'review', 'reported_by'
+    ).order_by('-created_at')[:50]
+
+    return render(request, 'admin_analytics.html', {
+        'analytics': analytics,
+        'audit_records': audit_records,
+        'delivery_records': delivery_records,
+        'review_reports': review_reports,
+    })
+
+
 
 def freelancer_profile(request):
     if not request.user.is_authenticated:
@@ -1205,3 +1394,115 @@ def mark_notification_read_page(request, notification_id):
     notification.save()
 
     return redirect('notifications_page')
+
+
+@login_required
+def submit_review(request, contract_id):
+
+    contract = get_object_or_404(Contract, id=contract_id)
+
+    if contract.status != 'completed':
+        messages.error(request, "Reviews are allowed only after contract completion.")
+        return redirect('my_contracts')
+
+    if request.method == 'POST':
+        rating = request.POST.get('rating')
+        comment = request.POST.get('comment', '')
+
+        if request.user == contract.proposal.project.client:
+            reviewee = contract.proposal.freelancer
+
+        elif request.user == contract.proposal.freelancer:
+            reviewee = contract.proposal.project.client
+
+        else:
+            messages.error(request, "You are not part of this contract.")
+            return redirect('my_contracts')
+
+        if Review.objects.filter(
+            contract=contract,
+            reviewer=request.user
+        ).exists():
+            messages.error(request, "You have already reviewed this user.")
+            return redirect('my_contracts')
+
+        try:
+            rating = int(rating)
+        except (TypeError, ValueError):
+            messages.error(request, "Please provide a valid rating.")
+            return redirect('my_contracts')
+
+        if rating < 1 or rating > 5:
+            messages.error(request, "Rating must be between 1 and 5.")
+            return redirect('my_contracts')
+
+        try:
+            with transaction.atomic():
+                Review.objects.create(
+                    contract=contract,
+                    reviewer=request.user,
+                    reviewee=reviewee,
+                    rating=rating,
+                    comment=comment
+                )
+
+        except IntegrityError:
+            messages.error(request, "You have already reviewed this user.")
+            return redirect('my_contracts')
+
+        messages.success(request, "Review submitted successfully!")
+        return redirect('my_contracts')
+
+    return redirect('my_contracts')
+
+@login_required
+def view_reviews(request, contract_id):
+
+    contract = get_object_or_404(Contract, id=contract_id)
+
+    if request.user not in [
+        contract.proposal.project.client,
+        contract.proposal.freelancer]:
+        return HttpResponseForbidden("You are not allowed to view these reviews.")
+
+    if request.user == contract.proposal.project.client:
+        reviews = Review.objects.filter(
+            contract=contract,
+            reviewer=contract.proposal.freelancer,
+            reviewee=request.user)
+    else:
+        reviews = Review.objects.filter(
+            contract=contract,
+            reviewer=contract.proposal.project.client,
+            reviewee=request.user)
+    reviews = reviews.select_related('reviewer', 'reviewee').order_by('-created_at')
+
+    return render(request, 'view_reviews.html', {'contract': contract,'reviews': reviews})
+
+
+
+@login_required
+def report_review(request, review_id):
+
+    review = get_object_or_404(Review, id=review_id)
+
+    if request.method == 'POST':
+        reason = request.POST.get('reason', '').strip()
+
+        if not reason:
+            messages.error(request, "Please provide a reason.")
+            return redirect('view_reviews', contract_id=review.contract.id)
+
+        if review.reviewer == request.user:
+            messages.error(request, "You cannot report your own review.")
+            return redirect('view_reviews', contract_id=review.contract.id)
+
+        ReviewReport.objects.create(
+            review=review,
+            reported_by=request.user,
+            reason=reason
+        )
+
+        messages.success(request, "Review reported successfully!")
+
+    return redirect('view_reviews', contract_id=review.contract.id)

@@ -6,6 +6,7 @@
 <body>
 
 <h2>My Contracts</h2>
+
 {% if messages %}
     {% for message in messages %}
         <p>{{ message }}</p>
@@ -44,6 +45,36 @@
         <form method="POST" action="{% url 'cancel_contract' contract.id %}">
             {% csrf_token %}
             <button type="submit">Cancel Contract</button>
+        </form>
+
+    {% endif %}
+
+    {% if contract.status == 'completed' %}
+
+        <h4>Submit Review</h4>
+
+        <form method="POST" action="{% url 'submit_review' contract.id %}"><br>
+            <a href="{% url 'view_reviews' contract.id %}">View Reviews</a><br><br>
+            {% csrf_token %}
+
+            <label>Rating:</label>
+            <select name="rating" required>
+                <option value="">Select Rating</option>
+                <option value="1">1 Star</option>
+                <option value="2">2 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="5">5 Stars</option>
+            </select>
+
+            <br><br>
+
+            <label>Comment:</label>
+            <textarea name="comment" rows="4"></textarea>
+
+            <br><br>
+
+            <button type="submit">Submit Review</button>
         </form>
 
     {% endif %}

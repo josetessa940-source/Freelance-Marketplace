@@ -47,4 +47,9 @@ urlpatterns = [
     path('notifications/', views.notifications_page, name='notifications_page'),
     path('notifications/<int:notification_id>/read/',
          views.mark_notification_read_page, name='mark_notification_read_page'),
+    path('submit_review/<int:contract_id>/',views.submit_review,name='submit_review'),
+    path('view-reviews/<int:contract_id>/',views.view_reviews,name='view_reviews'),
+    path('report-review/<int:review_id>/',views.report_review,name='report_review'),
+    path('admin_analytics_login/', views.admin_analytics_login, name='admin_analytics_login'),
+    path('admin_analytics/', views.admin_analytics, name='admin_analytics'),
 ]

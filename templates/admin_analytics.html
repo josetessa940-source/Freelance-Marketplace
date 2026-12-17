@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Platform Analytics</title>
+</head>
+<body>
+
+<h2>Admin Platform-wide Analytics</h2>
+
+<h3>User Analytics</h3>
+<p>Total Users: {{ analytics.total_users }}</p>
+<p>Total Clients: {{ analytics.total_clients }}</p>
+<p>Total Freelancers: {{ analytics.total_freelancers }}</p>
+
+<h3>Project Analytics</h3>
+<p>Total Projects: {{ analytics.total_projects }}</p>
+<p>Published Projects: {{ analytics.published_projects }}</p>
+
+<h3>Proposal Analytics</h3>
+<p>Total Proposals: {{ analytics.total_proposals }}</p>
+<p>Accepted Proposals: {{ analytics.accepted_proposals }}</p>
+
+<h3>Contract Analytics</h3>
+<p>Total Contracts: {{ analytics.total_contracts }}</p>
+<p>Active Contracts: {{ analytics.active_contracts }}</p>
+<p>Completed Contracts: {{ analytics.completed_contracts }}</p>
+
+<h3>Review Analytics</h3>
+<p>Total Reviews: {{ analytics.total_reviews }}</p>
+<p>Total Reports: {{ analytics.total_reports }}</p>
+<p>Pending Reports: {{ analytics.pending_reports }}</p>
+
+<h3>Financial Analytics</h3>
+<p>Total Transactions: {{ analytics.total_transactions }}</p>
+<p>Total Released Amount: ₹{{ analytics.total_released_amount }}</p>
+<p>Total Held Amount: ₹{{ analytics.total_held_amount }}</p>
+
+<hr>
+
+<h3>Transaction Audit Records</h3>
+{% for record in audit_records %}
+    <p>
+        User: {{ record.wallet.user.username }} |
+        Type: {{ record.transaction_type }} |
+        Amount: ₹{{ record.amount }} |
+        Status: {{ record.status }} |
+        Date: {{ record.created_at }}
+    </p>
+{% empty %}
+    <p>No transaction records available.</p>
+{% endfor %}
+
+<hr>
+
+<h3>Delivery Status History</h3>
+{% for record in delivery_records %}
+    <p>
+        Delivery ID: {{ record.delivery.id }} |
+        Status: {{ record.status }} |
+        Date: {{ record.changed_at }}
+    </p>
+{% empty %}
+    <p>No delivery history available.</p>
+{% endfor %}
+
+<hr>
+
+<h3>Review Reports</h3>
+{% for report in review_reports %}
+    <p>
+        Review ID: {{ report.review.id }} |
+        Reported By: {{ report.reported_by.username }} |
+        Reason: {{ report.reason }} |
+        Resolved: {{ report.is_resolved }} |
+        Date: {{ report.created_at }}
+    </p>
+{% empty %}
+    <p>No review reports available.</p>
+{% endfor %}
+
+<br>
+<a href="/">Back to Home</a>
+
+</body>
+</html>
